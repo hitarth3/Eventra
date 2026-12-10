@@ -16,9 +16,14 @@ PASSWORD = "a test passphrase only"
 
 
 def register(client, email=EMAIL, **fields):
-    return client.post("/api/auth/register", json={
-        "email": email, "password": PASSWORD, **fields,
-    })
+    return client.post(
+        "/api/auth/register",
+        json={
+            "email": email,
+            "password": PASSWORD,
+            **fields,
+        },
+    )
 
 
 def login(client, email=EMAIL, password=PASSWORD):
@@ -78,13 +83,18 @@ def test_simultaneous_registration_creates_one_account(database_url, jwt_secret)
         assert connection.execute("SELECT count(*) FROM users").fetchone() == (1,)
 
 
-@pytest.mark.parametrize("data", [
-    {"role": "admin"},
-    {"email": "bad address"},
-    {"password": "short"},
-    {"password": "sensitive-invalid-password-" * 10},
-])
-def test_invalid_registry_input_is_rejected_without_echoing_password(client, database_url, data):
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"role": "admin"},
+        {"email": "bad address"},
+        {"password": "short"},
+        {"password": "sensitive-invalid-password-" * 10},
+    ],
+)
+def test_invalid_registry_input_is_rejected_without_echoing_password(
+    client, database_url, data
+):
     response = register(client, **data)
     assert response.status_code == 422
     assert response.headers["content-type"].startswith("application/problem+json")
@@ -104,13 +114,20 @@ def test_login_returns_short_lived_token_and_user(client, database_url, jwt_secr
     assert data["tokenType"] == "Bearer"
     assert data["expiresIn"] == 1800
     assert response.headers["cache-control"] == "no-store"
-    claims = jwt.decode(data["accessToken"], jwt_secret, algorithms=["HS256"],
-                        issuer="eventra", audience="eventra-web")
+    claims = jwt.decode(
+        data["accessToken"],
+        jwt_secret,
+        algorithms=["HS256"],
+        issuer="eventra",
+        audience="eventra-web",
+    )
     assert claims["sub"] == user_id
     assert claims["exp"] - claims["iat"] == 1800
 
 
-def test_login_uses_same_error_for_unknown_email_and_wrong_password(client, database_url):
+def test_login_uses_same_error_for_unknown_email_and_wrong_password(
+    client, database_url
+):
     seed_user(database_url)
     wrong = login(client, password="incorrect passphrase")
     unknown = login(client, email="nobody@example.com")
@@ -119,7 +136,9 @@ def test_login_uses_same_error_for_unknown_email_and_wrong_password(client, data
     assert wrong.json()["detail"] == unknown.json()["detail"]
 
 
-@pytest.mark.parametrize("token_kind", ["missing", "malformed", "expired", "unknown-subject"])
+@pytest.mark.parametrize(
+    "token_kind", ["missing", "malformed", "expired", "unknown-subject"]
+)
 def test_session_lookup_requires_a_valid_current_user(client, jwt_secret, token_kind):
     headers = {}
     if token_kind == "malformed":
@@ -128,9 +147,15 @@ def test_session_lookup_requires_a_valid_current_user(client, jwt_secret, token_
         now = datetime.now(timezone.utc)
         expiry = now + timedelta(seconds=-1 if token_kind == "expired" else 60)
         token = jwt.encode(
-            {"sub": str(uuid4()), "iss": "eventra", "aud": "eventra-web",
-             "iat": now - timedelta(minutes=5), "exp": expiry},
-            jwt_secret, algorithm="HS256",
+            {
+                "sub": str(uuid4()),
+                "iss": "eventra",
+                "aud": "eventra-web",
+                "iat": now - timedelta(minutes=5),
+                "exp": expiry,
+            },
+            jwt_secret,
+            algorithm="HS256",
         )
         headers = authorize(token)
 

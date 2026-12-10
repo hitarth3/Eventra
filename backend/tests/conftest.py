@@ -18,7 +18,9 @@ MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 def database_url():
     base_url = os.environ.get("EVENTRA_TEST_DATABASE_URL")
     if not base_url:
-        pytest.fail("Set EVENTRA_TEST_DATABASE_URL to a dedicated PostgreSQL test database.")
+        pytest.fail(
+            "Set EVENTRA_TEST_DATABASE_URL to a dedicated PostgreSQL test database."
+        )
 
     schema = f"test_{uuid4().hex}"
     with psycopg.connect(base_url, autocommit=True) as connection:

@@ -21,7 +21,8 @@ def main() -> None:
         parser.error("Set EVENTRA_DATABASE_URL.")
     with psycopg.connect(database_url) as connection:
         updated = connection.execute(
-            "UPDATE users SET role = 'admin' WHERE email = %s", (address,),
+            "UPDATE users SET role = 'admin' WHERE email = %s",
+            (address,),
         )
         if not updated.rowcount:
             parser.exit(1, "No account matched that email.\n")

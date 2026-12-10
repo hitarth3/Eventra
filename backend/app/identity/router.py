@@ -35,7 +35,7 @@ def require_user(
         account = identity.current_user(credentials.credentials)
     except InvalidSession:
         raise Problem(401, "AUTH_REQUIRED", "Sign in to continue.") from None
-    return UserSummary(id=account.id, email=account.email, role=account.role)
+    return UserSummary.model_validate(account)
 
 
 @router.post("/register", status_code=201)
@@ -43,8 +43,10 @@ def register(body: RegistrationInput, identity: Identity) -> UserSummary:
     try:
         account = identity.register(body.email, body.password)
     except EmailAlreadyExists:
-        raise Problem(409, "EMAIL_EXISTS", "An account already exists for this email.") from None
-    return UserSummary(id=account.id, email=account.email, role=account.role)
+        raise Problem(
+            409, "EMAIL_EXISTS", "An account already exists for this email."
+        ) from None
+    return UserSummary.model_validate(account)
 
 
 @router.post("/login")
@@ -52,16 +54,20 @@ def login(body: LoginInput, identity: Identity, response: Response) -> LoginResu
     try:
         account, token = identity.login(body.email, body.password)
     except InvalidCredentials:
-        raise Problem(401, "INVALID_CREDENTIALS", "Email or password is incorrect.") from None
+        raise Problem(
+            401, "INVALID_CREDENTIALS", "Email or password is incorrect."
+        ) from None
     response.headers["Cache-Control"] = "no-store"
     return LoginResult(
         accessToken=token,
         expiresIn=TOKEN_SECONDS,
-        user=UserSummary(id=account.id, email=account.email, role=account.role),
+        user=UserSummary.model_validate(account),
     )
 
 
 @router.get("/me")
-def current_user(user: Annotated[UserSummary, Depends(require_user)], response: Response) -> UserSummary:
+def current_user(
+    user: Annotated[UserSummary, Depends(require_user)], response: Response
+) -> UserSummary:
     response.headers["Cache-Control"] = "no-store"
     return user

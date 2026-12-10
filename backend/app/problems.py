@@ -33,7 +33,10 @@ def problem_response(
     }
     if fields:
         body["fields"] = fields
-    response_headers = {"X-Request-ID": request.state.request_id, "Cache-Control": "no-store"}
+    response_headers = {
+        "X-Request-ID": request.state.request_id,
+        "Cache-Control": "no-store",
+    }
     response_headers.update(headers or {})
     if problem.status == 401:
         response_headers["WWW-Authenticate"] = "Bearer"
@@ -49,7 +52,9 @@ async def handle_problem(request: Request, problem: Problem) -> JSONResponse:
     return problem_response(request, problem)
 
 
-async def handle_validation(request: Request, error: RequestValidationError) -> JSONResponse:
+async def handle_validation(
+    request: Request, error: RequestValidationError
+) -> JSONResponse:
     fields = {}
     for issue in error.errors():
         location = issue["loc"]
@@ -57,7 +62,9 @@ async def handle_validation(request: Request, error: RequestValidationError) -> 
             fields["email"] = "Enter a valid email address."
         elif location == ("body", "password"):
             fields["password"] = "Check the password requirements."
-    return problem_response(request, Problem(422, "INVALID_INPUT", "Check the form and try again."), fields)
+    return problem_response(
+        request, Problem(422, "INVALID_INPUT", "Check the form and try again."), fields
+    )
 
 
 async def handle_http_error(request: Request, error: HTTPException) -> JSONResponse:
@@ -70,5 +77,9 @@ async def handle_http_error(request: Request, error: HTTPException) -> JSONRespo
 
 
 async def handle_unexpected(request: Request, error: Exception) -> JSONResponse:
-    logger.error("Request %s failed (%s)", request.state.request_id, type(error).__name__)
-    return problem_response(request, Problem(500, "INTERNAL_ERROR", "Something went wrong."))
+    logger.error(
+        "Request %s failed (%s)", request.state.request_id, type(error).__name__
+    )
+    return problem_response(
+        request, Problem(500, "INTERNAL_ERROR", "Something went wrong.")
+    )

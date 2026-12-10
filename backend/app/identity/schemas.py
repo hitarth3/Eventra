@@ -9,7 +9,9 @@ type Role = Literal["attendee", "admin"]
 
 def normalize_email(value: str) -> str:
     try:
-        return validate_email(value.strip(), check_deliverability=False).normalized.lower()
+        return validate_email(
+            value.strip(), check_deliverability=False
+        ).normalized.lower()
     except EmailNotValidError as exc:
         raise ValueError("Enter a valid email address.") from exc
 
@@ -30,6 +32,7 @@ class RegistrationInput(LoginInput):
 
 
 class UserSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     id: UUID
     email: str
     role: Role

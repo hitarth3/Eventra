@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from secrets import token_urlsafe
 from uuid import UUID
@@ -34,7 +34,11 @@ class Account:
     id: UUID
     email: str
     role: Role
-    password_hash: str
+
+
+@dataclass(frozen=True)
+class CredentialRecord(Account):
+    password_hash: str = field(repr=False)
 
 
 class IdentityService:
@@ -46,12 +50,14 @@ class IdentityService:
 
     def register(self, email: str, password: str) -> Account:
         password_hash = self.passwords.hash(password)
-        with psycopg.connect(self.database_url, row_factory=class_row(Account)) as connection:
+        with psycopg.connect(
+            self.database_url, row_factory=class_row(Account)
+        ) as connection:
             account = connection.execute(
                 """
                 INSERT INTO users (email, password_hash) VALUES (%s, %s)
                 ON CONFLICT ON CONSTRAINT users_email_unique DO NOTHING
-                RETURNING id, email, role, password_hash
+                RETURNING id, email, role
                 """,
                 (email, password_hash),
             ).fetchone()
@@ -60,23 +66,31 @@ class IdentityService:
         return account
 
     def login(self, email: str, password: str) -> tuple[Account, str]:
-        with psycopg.connect(self.database_url, row_factory=class_row(Account)) as connection:
-            account = connection.execute(
+        with psycopg.connect(
+            self.database_url, row_factory=class_row(CredentialRecord)
+        ) as connection:
+            credentials = connection.execute(
                 "SELECT id, email, role, password_hash FROM users WHERE email = %s",
                 (email,),
             ).fetchone()
         try:
-            self.passwords.verify(account.password_hash if account else self.dummy_hash, password)
+            self.passwords.verify(
+                credentials.password_hash if credentials else self.dummy_hash, password
+            )
         except (VerificationError, InvalidHashError):
             raise InvalidCredentials from None
-        if account is None:
+        if credentials is None:
             raise InvalidCredentials
 
+        account = Account(credentials.id, credentials.email, credentials.role)
         now = datetime.now(timezone.utc)
         token = jwt.encode(
             {
-                "sub": str(account.id), "iss": JWT_ISSUER, "aud": JWT_AUDIENCE,
-                "iat": now, "exp": now + timedelta(seconds=TOKEN_SECONDS),
+                "sub": str(account.id),
+                "iss": JWT_ISSUER,
+                "aud": JWT_AUDIENCE,
+                "iat": now,
+                "exp": now + timedelta(seconds=TOKEN_SECONDS),
             },
             self.jwt_secret,
             algorithm=JWT_ALGORITHM,
@@ -97,9 +111,11 @@ class IdentityService:
         except (jwt.InvalidTokenError, ValueError):
             raise InvalidSession from None
 
-        with psycopg.connect(self.database_url, row_factory=class_row(Account)) as connection:
+        with psycopg.connect(
+            self.database_url, row_factory=class_row(Account)
+        ) as connection:
             account = connection.execute(
-                "SELECT id, email, role, password_hash FROM users WHERE id = %s",
+                "SELECT id, email, role FROM users WHERE id = %s",
                 (user_id,),
             ).fetchone()
         if account is None:

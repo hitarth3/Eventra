@@ -17,13 +17,17 @@ from app.problems import (
 )
 
 
-def create_app(database_url: str | None = None, jwt_secret: str | None = None) -> FastAPI:
+def create_app(
+    database_url: str | None = None, jwt_secret: str | None = None
+) -> FastAPI:
     database_url = database_url or os.environ.get("EVENTRA_DATABASE_URL")
     jwt_secret = jwt_secret or os.environ.get("EVENTRA_JWT_SECRET")
     if not database_url:
         raise RuntimeError("Set EVENTRA_DATABASE_URL.")
     if not jwt_secret or len(jwt_secret.encode()) < 32:
-        raise RuntimeError("Set EVENTRA_JWT_SECRET to a random secret of at least 32 bytes.")
+        raise RuntimeError(
+            "Set EVENTRA_JWT_SECRET to a random secret of at least 32 bytes."
+        )
 
     app = FastAPI(title="Eventra")
     app.state.identity = IdentityService(database_url, jwt_secret)
@@ -34,7 +38,8 @@ def create_app(database_url: str | None = None, jwt_secret: str | None = None) -
 
     @app.middleware("http")
     async def request_id(
-        request: Request, call_next: Callable[[Request], Awaitable[Response]],
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
         request.state.request_id = str(uuid4())
         response = await call_next(request)
