@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 
 import { AuthError, registerAccount, signIn } from "./api";
 import type { Session } from "./api";
+import { CredentialField } from "./CredentialField";
 
 type Mode = "login" | "register";
 
@@ -109,30 +110,20 @@ export function IdentityPage() {
                 {note && <p className="form-message mt-4" role="status">{note}</p>}
                 {error && <p className="form-message form-error mt-4" role="alert">{error.message}</p>}
                 <form className="mt-6 space-y-5" onSubmit={submit} aria-busy={pending}>
-                  <div>
-                    <label className="field-label" htmlFor="email">Email address</label>
-                    <input
-                      className="field-input" id="email" name="email" type="email"
-                      autoComplete="username" autoCapitalize="none" required maxLength={254}
-                      value={email} onChange={(event) => setEmail(event.target.value)}
-                      aria-invalid={Boolean(error?.fields.email)}
-                      aria-describedby={error?.fields.email ? "email-error" : undefined}
-                    />
-                    {error?.fields.email && <p id="email-error" className="field-error">{error.fields.email}</p>}
-                  </div>
-                  <div>
-                    <label className="field-label" htmlFor="password">Password</label>
-                    <input
-                      className="field-input" id="password" name="password" type="password"
-                      autoComplete={registering ? "new-password" : "current-password"}
-                      required minLength={registering ? 12 : undefined} maxLength={128}
-                      value={password} onChange={(event) => setPassword(event.target.value)}
-                      aria-invalid={Boolean(error?.fields.password)}
-                      aria-describedby={error?.fields.password ? "password-error" : registering ? "password-hint" : undefined}
-                    />
-                    {error?.fields.password && <p id="password-error" className="field-error">{error.fields.password}</p>}
-                    {registering && <p id="password-hint" className="mt-2 text-sm text-muted">Use at least 12 characters.</p>}
-                  </div>
+                  <CredentialField
+                    id="email" label="Email address" type="email"
+                    autoComplete="username" autoCapitalize="none" required maxLength={254}
+                    value={email} onChange={(event) => setEmail(event.target.value)}
+                    error={error?.fields.email}
+                  />
+                  <CredentialField
+                    id="password" label="Password" type="password"
+                    autoComplete={registering ? "new-password" : "current-password"}
+                    required minLength={registering ? 12 : undefined} maxLength={128}
+                    value={password} onChange={(event) => setPassword(event.target.value)}
+                    error={error?.fields.password}
+                    hint={registering ? "Use at least 12 characters." : undefined}
+                  />
                   <button className="primary-action w-full" type="submit" disabled={pending}>
                     {pending ? (registering ? "Creating account…" : "Signing in…") : (registering ? "Create account" : "Sign in")}
                   </button>
