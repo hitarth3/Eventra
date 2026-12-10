@@ -22,6 +22,7 @@ def problem_response(
     problem: Problem,
     fields: dict[str, str] | None = None,
     headers: dict[str, str] | None = None,
+    extensions: dict[str, int] | None = None,
 ) -> JSONResponse:
     title = HTTPStatus(problem.status).phrase
     body = {
@@ -31,6 +32,8 @@ def problem_response(
         "detail": problem.detail,
         "requestId": request.state.request_id,
     }
+    if extensions:
+        body.update(extensions)
     if fields:
         body["fields"] = fields
     response_headers = {

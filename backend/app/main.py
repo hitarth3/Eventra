@@ -6,6 +6,9 @@ from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 
+from app.bookings.router import handle_booking_error
+from app.bookings.router import router as bookings_router
+from app.bookings.service import BookingError, BookingService
 from app.events.router import handle_event_error
 from app.events.router import router as events_router
 from app.events.service import EventError, EventService
@@ -35,8 +38,10 @@ def create_app(
     app = FastAPI(title="Eventra")
     app.state.identity = IdentityService(database_url, jwt_secret)
     app.state.events = EventService(database_url)
+    app.state.bookings = BookingService(database_url)
     app.add_exception_handler(Problem, handle_problem)
     app.add_exception_handler(EventError, handle_event_error)
+    app.add_exception_handler(BookingError, handle_booking_error)
     app.add_exception_handler(RequestValidationError, handle_validation)
     app.add_exception_handler(HTTPException, handle_http_error)
     app.add_exception_handler(Exception, handle_unexpected)
@@ -53,4 +58,5 @@ def create_app(
 
     app.include_router(identity_router)
     app.include_router(events_router)
+    app.include_router(bookings_router)
     return app
