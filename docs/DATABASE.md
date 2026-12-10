@@ -1,6 +1,6 @@
 # Database
 
-Proposed PostgreSQL schema. Use UUID primary keys, foreign keys, named constraints, and versioned migrations. Store timestamps as timestamptz and use UTC on the wire. Store money in integer paise and send safe integer values across the API.
+PostgreSQL schema. Users and events are implemented by migrations 001 and 002. Bookings are planned. Use UUID primary keys, foreign keys, named constraints, and versioned migrations. Store timestamps as timestamptz and use UTC on the wire. Store money in integer paise and send safe integer values across the API.
 
 ## Entities
 

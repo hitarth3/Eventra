@@ -1,6 +1,6 @@
 # REST API contract
 
-Proposed contract for the endpoints required by the Incubyte assessment. All event and booking routes require an Authorization Bearer token. Admin and booking ownership are enforced by the server.
+Contract for the Incubyte assessment. Identity and event management are implemented. Booking endpoints are planned. All event and booking routes require an Authorization Bearer token. Admin and booking ownership are enforced by the server.
 
 | Method and route | Access | Request and success |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Proposed contract for the endpoints required by the Incubyte assessment. All eve
 | POST /api/events | Admin | Event metadata plus seatsAvailable → 201 Event |
 | GET /api/events | Signed in | 200 Event array containing upcoming, unarchived events |
 | GET /api/events/search | Signed in | Optional filters → 200 Event array |
+| GET /api/events/admin | Admin | 200 Event array of unarchived events, including started events |
 | PUT /api/events/{id} | Admin | Full mutable event metadata → 200 Event |
 | DELETE /api/events/{id} | Admin | Archive → 204, empty body |
 | POST /api/events/{id}/book | Signed in | { "tickets": 2 } → 201 Booking |
@@ -19,7 +20,7 @@ Proposed contract for the endpoints required by the Incubyte assessment. All eve
 
 Event metadata fields are eventCode, name, venue, category, startsAt and ticketPriceMinor. Event adds id and seatsAvailable. Booking includes id, userId, eventId, tickets, unitPriceMinor, totalPriceMinor, bookedAt, status, cancelledAt and a current event summary with name, venue, startsAt and archived status. Status values are confirmed and cancelled. Use canonical UUIDs and UTC timestamps in responses. Require explicit timezone offsets on timestamp input. Validate bounded, nonempty metadata and reject unknown JSON fields. Quantity fields accept JSON integers only, rejecting strings, booleans and fractions. See [Database](DATABASE.md) for bounds.
 
-Filter by name and venue using case-insensitive literal substring matching, and category using case-insensitive exact matching. Combine filters with AND. Use startsFrom (inclusive), startsBefore (exclusive), minPriceMinor and maxPriceMinor (both inclusive). The UI converts date-picker values from IST day boundaries. Reject reversed or empty date ranges and reversed price ranges. Catalog results sort by startsAt then id. Register the literal search route without treating it as an event ID.
+Filter by name and venue using case-insensitive literal substring matching, and category using case-insensitive exact matching. Combine filters with AND. Use startsFrom (inclusive), startsBefore (exclusive), minPriceMinor and maxPriceMinor (both inclusive). The UI converts date-picker values from IST day boundaries. Reject reversed or empty date ranges and reversed price ranges. Catalog and admin results sort by startsAt then id. The inclusive Through date in the SPA maps to the following IST midnight as the API’s exclusive startsBefore. Register the literal search route without treating it as an event ID.
 
 Registration accepts passwords of 12–128 characters and assigns the attendee role. Login uses a 30-minute Bearer token. Login and session lookup responses use Cache-Control no-store. Session lookup supplies the authenticated account for the SPA.
 
