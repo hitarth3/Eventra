@@ -12,15 +12,19 @@ EVENT_COLUMNS = sql.SQL(
 )
 
 
-class EventCodeExists(Exception):
+class EventError(Exception):
     pass
 
 
-class EventNotFound(Exception):
+class EventCodeExists(EventError):
     pass
 
 
-class SeatLimitExceeded(Exception):
+class EventNotFound(EventError):
+    pass
+
+
+class SeatLimitExceeded(EventError):
     pass
 
 

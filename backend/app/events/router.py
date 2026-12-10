@@ -5,10 +5,16 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 
 from app.identity.router import require_user
 from app.identity.schemas import UserSummary
-from app.problems import Problem
+from app.problems import Problem, problem_response
 
 from .schemas import EventCreate, EventFilters, EventInput, EventView, SeatAddition
-from .service import EventCodeExists, EventNotFound, EventService, SeatLimitExceeded
+from .service import (
+    EventCodeExists,
+    EventError,
+    EventNotFound,
+    EventService,
+    SeatLimitExceeded,
+)
 
 router = APIRouter(
     prefix="/api/events", tags=["events"], dependencies=[Depends(require_user)]
@@ -44,44 +50,37 @@ def admin_catalog(events: Events) -> list[EventView]:
     return events.admin_events()
 
 
+EVENT_PROBLEMS = {
+    EventCodeExists: (409, "EVENT_CODE_EXISTS", "That event code is already in use."),
+    EventNotFound: (404, "EVENT_NOT_FOUND", "This event is unavailable."),
+    SeatLimitExceeded: (
+        409,
+        "SEAT_LIMIT_EXCEEDED",
+        "An event can have up to 1,000,000 seats.",
+    ),
+}
+
+
+async def handle_event_error(request: Request, error: EventError) -> Response:
+    return problem_response(request, Problem(*EVENT_PROBLEMS[type(error)]))
+
+
 @router.post("", status_code=201, dependencies=[Depends(require_admin)])
 def create(body: EventCreate, events: Events) -> EventView:
-    try:
-        return events.create(body)
-    except EventCodeExists:
-        raise Problem(
-            409, "EVENT_CODE_EXISTS", "That event code is already in use."
-        ) from None
+    return events.create(body)
 
 
 @router.put("/{event_id}", dependencies=[Depends(require_admin)])
 def update(event_id: UUID, body: EventInput, events: Events) -> EventView:
-    try:
-        return events.update(event_id, body)
-    except EventCodeExists:
-        raise Problem(
-            409, "EVENT_CODE_EXISTS", "That event code is already in use."
-        ) from None
-    except EventNotFound:
-        raise Problem(404, "EVENT_NOT_FOUND", "This event is unavailable.") from None
+    return events.update(event_id, body)
 
 
 @router.delete("/{event_id}", status_code=204, dependencies=[Depends(require_admin)])
 def archive(event_id: UUID, events: Events) -> Response:
-    try:
-        events.archive(event_id)
-    except EventNotFound:
-        raise Problem(404, "EVENT_NOT_FOUND", "This event is unavailable.") from None
+    events.archive(event_id)
     return Response(status_code=204)
 
 
 @router.post("/{event_id}/add-seats", dependencies=[Depends(require_admin)])
 def add_seats(event_id: UUID, body: SeatAddition, events: Events) -> EventView:
-    try:
-        return events.add_seats(event_id, body.seats)
-    except EventNotFound:
-        raise Problem(404, "EVENT_NOT_FOUND", "This event is unavailable.") from None
-    except SeatLimitExceeded:
-        raise Problem(
-            409, "SEAT_LIMIT_EXCEEDED", "An event can have up to 1,000,000 seats."
-        ) from None
+    return events.add_seats(event_id, body.seats)

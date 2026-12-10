@@ -6,8 +6,9 @@ from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 
+from app.events.router import handle_event_error
 from app.events.router import router as events_router
-from app.events.service import EventService
+from app.events.service import EventError, EventService
 from app.identity.router import router as identity_router
 from app.identity.service import IdentityService
 from app.problems import (
@@ -35,6 +36,7 @@ def create_app(
     app.state.identity = IdentityService(database_url, jwt_secret)
     app.state.events = EventService(database_url)
     app.add_exception_handler(Problem, handle_problem)
+    app.add_exception_handler(EventError, handle_event_error)
     app.add_exception_handler(RequestValidationError, handle_validation)
     app.add_exception_handler(HTTPException, handle_http_error)
     app.add_exception_handler(Exception, handle_unexpected)
