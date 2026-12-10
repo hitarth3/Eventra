@@ -2,7 +2,7 @@
 
 ## Working agreement
 
-- Current phase is documentation. Begin app code only when the project owner authorizes the implementation phase.
+- Implement one authorized product slice at a time. Use the implementation queue to track current work.
 - Use [PRD](docs/PRD.md) and the three Incubyte sources listed there for scope. Read [Tasks](TASKS.md) and the affected contract documents before editing. Record assumptions in [Decisions](docs/DECISIONS.md) and reconcile related documents.
 - Check Git status and nearby conventions first. Preserve user edits, data, and published contracts. Keep changes focused and typed. Keep the main contributor responsible for integration.
 - This is Full Engineering planning for a greenfield booking app. Deliver implementation as small vertical slices. Use meaningful names and simple modules. Add dependencies for concrete needs. Use RTK when available and raw output for diagnostics.
