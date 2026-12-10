@@ -1,6 +1,6 @@
 # REST API contract
 
-Contract for the Incubyte assessment. Identity and event management are implemented. Booking endpoints are planned. All event and booking routes require an Authorization Bearer token. Admin and booking ownership are enforced by the server.
+Contract for the Incubyte assessment. Identity, event management, and booking endpoints are implemented. All event and booking routes require an Authorization Bearer token. Admin and booking ownership are enforced by the server.
 
 | Method and route | Access | Request and success |
 | --- | --- | --- |
@@ -26,6 +26,6 @@ Registration accepts passwords of 12–128 characters and assigns the attendee r
 
 ## Errors and retries
 
-Return a consistent JSON Problem Details envelope with status, title, code, detail, requestId and optional field errors. Use 401 for invalid auth or login, 403 for non-admin access to admin routes, and 404 for missing/archived events on mutation endpoints or absent/non-owned booking IDs. Use 422 for invalid input. Use 409 for duplicate event code or email, started event, insufficient seats, already-cancelled booking, or seat cap exceeded. Return stable codes such as EVENT_CODE_EXISTS, EVENT_STARTED, INSUFFICIENT_SEATS, BOOKING_ALREADY_CANCELLED and SEAT_LIMIT_EXCEEDED. Include fresh availability with an insufficient-seat response when available.
+Return a consistent JSON Problem Details envelope with status, title, code, detail, requestId and optional field errors. Use 401 for invalid auth or login, 403 for non-admin access to admin routes, and 404 for missing/archived events on mutation endpoints or absent/non-owned booking IDs. Use 422 for invalid input. Use 409 for duplicate event code or email, started event, insufficient seats, already-cancelled booking, or seat cap exceeded. Return stable codes such as EVENT_CODE_EXISTS, EVENT_STARTED, INSUFFICIENT_SEATS, BOOKING_ALREADY_CANCELLED and SEAT_LIMIT_EXCEEDED. An INSUFFICIENT_SEATS response includes seatsAvailable at the time of the conflict. A missing or non-owned booking returns BOOKING_NOT_FOUND. My Bookings responses use Cache-Control no-store.
 
 Mutation requests are user-initiated. The SPA prevents repeat clicks while pending and avoids automatic mutation retries. A lost response may hide a successful commit. Refresh My Bookings or the event list before attempting the action again. Cancellation rejects a repeat without restoring seats again.

@@ -2,7 +2,7 @@
 
 Eventra is a planned general-admission event booking app for the Incubyte Software Craftsperson Apprenticeship assessment. Attendees will browse upcoming events, book a quantity of tickets, and manage their own bookings. Administrators will maintain events and ticket inventory.
 
-**Status** · Identity, the upcoming event catalog with filters, and admin event management are implemented. Ticket booking and cancellation are planned.
+**Status** · Identity, event discovery and administration, quantity-based booking, My Bookings, and owner cancellation are implemented.
 
 ## Project guide
 
@@ -26,7 +26,8 @@ createdb eventra_dev
 export EVENTRA_DATABASE_URL='dbname=eventra_dev'
 export EVENTRA_JWT_SECRET="$(openssl rand -hex 32)"
 psql "$EVENTRA_DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
-  -f backend/migrations/001_users.sql -f backend/migrations/002_events.sql
+  -f backend/migrations/001_users.sql -f backend/migrations/002_events.sql \
+  -f backend/migrations/003_bookings.sql
 (cd backend && python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000)
 ```
 
@@ -38,13 +39,13 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. Register an account and sign in to explore upcoming events. Registration requires a password of 12–128 characters. Access lasts 30 minutes and a page reload requires sign-in. To grant admin to an existing account, run `(cd backend && python -m app.admin user@example.com)` from the activated backend environment with the development database configured. Sign in again to open **Manage events**, where you can create an event, edit its details, add seats, or delete it from the catalog. Event and filter forms use IST and INR.
+Open http://127.0.0.1:5173. Register an account and sign in to explore upcoming events. Select **Book** on an event with availability and choose a ticket quantity. **My Bookings** shows the original booking total and lets you cancel your confirmed bookings before the event starts. Registration requires a password of 12–128 characters. Access lasts 30 minutes and a page reload requires sign-in. To grant admin to an existing account, run `(cd backend && python -m app.admin user@example.com)` from the activated backend environment with the development database configured. Sign in again to open **Manage events**, where you can create an event, edit its details, add seats, or delete it from the catalog. Event and filter forms use IST and INR.
 
-For a database already initialized by the identity slice, apply only `002_events.sql` in a transaction before restarting the API.
+For an existing database, apply each missing migration in order in a transaction before restarting the API. A database already on the catalog slice needs only `003_bookings.sql`.
 
 ## Run the checks
 
-Use separate databases for integration tests and browser tests. Apply both migrations in order once to each fresh development or browser database. Backend integration tests apply migrations themselves into temporary schemas.
+Use separate databases for integration tests and browser tests. Apply all three migrations in order once to each fresh development or browser database. Backend integration tests apply migrations themselves into temporary schemas.
 
 ```sh
 createdb eventra_test
@@ -55,14 +56,15 @@ export EVENTRA_TEST_DATABASE_URL='dbname=eventra_test'
 createdb eventra_browser_test
 export EVENTRA_DATABASE_URL='dbname=eventra_browser_test'
 psql "$EVENTRA_DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
-  -f backend/migrations/001_users.sql -f backend/migrations/002_events.sql
+  -f backend/migrations/001_users.sql -f backend/migrations/002_events.sql \
+  -f backend/migrations/003_bookings.sql
 (cd frontend && npm run build)
 (cd frontend && npx playwright install chromium && npm run test:e2e)
 ```
 
 With Chrome already installed, use `EVENTRA_BROWSER=chrome npm run test:e2e` in `frontend/` instead of installing Chromium. Keep the Python environment active and export the signing secret. Stop the development servers first so Playwright can start its own. Browser tests create uniquely named accounts in the dedicated browser database.
 
-See the [identity test report](reports/identity-slice.md) and [catalog and admin test report](reports/catalog-admin-slice.md) for observed results. Final application screenshots belong in [docs/screenshots](docs/screenshots/) and are pending the remaining slices.
+See the [identity test report](reports/identity-slice.md), [catalog and admin test report](reports/catalog-admin-slice.md), and [booking test report](reports/booking-slice.md) for observed results. Final application screenshots belong in [docs/screenshots](docs/screenshots/) and are pending the final verification pass.
 
 ## My AI Usage
 
@@ -70,4 +72,6 @@ I used ChatGPT to discuss the assessment strategy, documentation order and visua
 
 Codex also helped specify and implement PostgreSQL-backed event filters and admin operations, exercise simultaneous seat additions, and verify the browser workflows before and after refactoring.
 
-The strategy, documentation, identity, and catalog development chats are pending capture as complete histories under [prompts](prompts/) or as allowed public share links. Before submission, update this section with the tools used during implementation, specific examples, personal reflection, and links to the resulting evidence.
+Codex also helped design and run the PostgreSQL contention tests, build the booking and cancellation workflows, and verify how the SPA responds when availability changes or a response is lost.
+
+The strategy, documentation, identity, catalog, and booking development chats are pending capture as complete histories under [prompts](prompts/) or as allowed public share links. Before submission, update this section with the tools used during implementation, specific examples, personal reflection, and links to the resulting evidence.
