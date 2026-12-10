@@ -25,9 +25,9 @@ test("registers, signs in through the API, and clears the session on sign-out", 
   );
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await profile;
-  await expect(page.getByRole("heading", { name: "You’re signed in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Explore events" })).toBeVisible();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "You’re signed in" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Explore events" })).toBeFocused();
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
@@ -54,7 +54,7 @@ test("shows duplicate and invalid credentials on a narrow viewport, then clears 
   await expect(page.getByRole("alert")).toContainText("Email or password is incorrect.");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Password", { exact: true }).press("Enter");
-  await expect(page.getByRole("heading", { name: "You’re signed in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Explore events" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });

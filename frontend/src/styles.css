@@ -11,6 +11,8 @@
   --color-rule: #cfc1aa;
   --color-rust: #b93f29;
   --color-rust-dark: #96321f;
+  --color-available: #dcddd3;
+  --color-unavailable: #b8b8b8;
 }
 
 @layer base {
@@ -69,5 +71,32 @@
 
   .field-error {
     @apply mt-2 text-sm font-semibold;
+  }
+}
+
+@layer components {
+  .secondary-action {
+    @apply min-h-11 rounded-md border border-rule bg-surface px-3 py-2 text-sm font-bold;
+  }
+
+  .secondary-action:hover:not(:disabled),
+  .workspace-nav:hover {
+    @apply bg-stub;
+  }
+
+  .workspace-nav {
+    @apply min-h-11 rounded-md px-2.5 py-2 text-sm font-bold;
+  }
+
+  .workspace-nav[aria-current="page"] {
+    @apply bg-stub text-rust-dark underline underline-offset-4;
+  }
+
+  .event-card {
+    grid-template-rows: 1fr auto;
+  }
+
+  .event-dialog::backdrop {
+    background: rgb(36 35 31 / 50%);
   }
 }

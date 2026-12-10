@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
+import { EventsWorkspace } from "../events/EventsWorkspace";
 import { AuthError, registerAccount, signIn } from "./api";
 import type { Session } from "./api";
 import { CredentialField } from "./CredentialField";
@@ -21,7 +22,7 @@ export function IdentityPage() {
   const heading = useRef<HTMLHeadingElement>(null);
   const inFlight = useRef(false);
   const registering = mode === "register";
-  const title = session ? "You’re signed in" : registering ? "Create your account" : "Sign in";
+  const title = registering ? "Create your account" : "Sign in";
 
   useEffect(() => {
     if (previousPanel.current !== panel) {
@@ -30,14 +31,16 @@ export function IdentityPage() {
     }
   }, [panel]);
 
+  const expireSession = useCallback(() => {
+    setSession(null);
+    setNote("Your session expired. Sign in to continue.");
+  }, []);
+
   useEffect(() => {
     if (!session) return;
-    const timer = window.setTimeout(() => {
-      setSession(null);
-      setNote("Your session expired. Sign in to continue.");
-    }, session.expiresIn * 1_000);
+    const timer = window.setTimeout(expireSession, session.expiresIn * 1_000);
     return () => window.clearTimeout(timer);
-  }, [session]);
+  }, [session, expireSession]);
 
   function changeMode(nextMode: Mode) {
     setMode(nextMode);
@@ -77,6 +80,13 @@ export function IdentityPage() {
     }
   }
 
+  if (session) {
+    return <EventsWorkspace session={session} onAuthLost={expireSession} onSignOut={() => {
+      setSession(null);
+      setNote("You’re signed out.");
+    }} />;
+  }
+
   return (
     <>
       <header className="border-b border-rule">
@@ -97,48 +107,36 @@ export function IdentityPage() {
             <h1 id="identity-title" ref={heading} tabIndex={-1} className="font-display text-3xl font-semibold sm:text-4xl">
               {title}
             </h1>
-            {session ? (
-              <div className="mt-5">
-                <p className="break-all text-muted">{session.user.email}</p>
-                <button className="primary-action mt-6" type="button" onClick={() => {
-                  setSession(null);
-                  setNote("You’re signed out.");
-                }}>Sign out</button>
-              </div>
-            ) : (
-              <>
-                {note && <p className="form-message mt-4" role="status">{note}</p>}
-                {error && <p className="form-message form-error mt-4" role="alert">{error.message}</p>}
-                <form className="mt-6 space-y-5" onSubmit={submit} aria-busy={pending}>
-                  <CredentialField
-                    id="email" label="Email address" type="email"
-                    autoComplete="username" autoCapitalize="none" required maxLength={254}
-                    value={email} onChange={(event) => setEmail(event.target.value)}
-                    error={error?.fields.email}
-                  />
-                  <CredentialField
-                    id="password" label="Password" type="password"
-                    autoComplete={registering ? "new-password" : "current-password"}
-                    required minLength={registering ? 12 : undefined} maxLength={128}
-                    value={password} onChange={(event) => setPassword(event.target.value)}
-                    error={error?.fields.password}
-                    hint={registering ? "Use at least 12 characters." : undefined}
-                  />
-                  <button className="primary-action w-full" type="submit" disabled={pending}>
-                    {pending ? (registering ? "Creating account…" : "Signing in…") : (registering ? "Create account" : "Sign in")}
-                  </button>
-                </form>
-                <div className="mt-5 flex flex-wrap items-center gap-x-2 border-t border-rule pt-2 text-sm">
-                  <span className="text-muted">{registering ? "Already registered?" : "New to Eventra?"}</span>
-                  <button
-                    className="min-h-11 font-bold text-rust underline underline-offset-4 disabled:opacity-60"
-                    type="button" disabled={pending} onClick={() => changeMode(registering ? "login" : "register")}
-                  >
-                    {registering ? "Go to sign in" : "Create an account"}
-                  </button>
-                </div>
-              </>
-            )}
+            {note && <p className="form-message mt-4" role="status">{note}</p>}
+            {error && <p className="form-message form-error mt-4" role="alert">{error.message}</p>}
+            <form className="mt-6 space-y-5" onSubmit={submit} aria-busy={pending}>
+              <CredentialField
+                id="email" label="Email address" type="email"
+                autoComplete="username" autoCapitalize="none" required maxLength={254}
+                value={email} onChange={(event) => setEmail(event.target.value)}
+                error={error?.fields.email}
+              />
+              <CredentialField
+                id="password" label="Password" type="password"
+                autoComplete={registering ? "new-password" : "current-password"}
+                required minLength={registering ? 12 : undefined} maxLength={128}
+                value={password} onChange={(event) => setPassword(event.target.value)}
+                error={error?.fields.password}
+                hint={registering ? "Use at least 12 characters." : undefined}
+              />
+              <button className="primary-action w-full" type="submit" disabled={pending}>
+                {pending ? (registering ? "Creating account…" : "Signing in…") : (registering ? "Create account" : "Sign in")}
+              </button>
+            </form>
+            <div className="mt-5 flex flex-wrap items-center gap-x-2 border-t border-rule pt-2 text-sm">
+              <span className="text-muted">{registering ? "Already registered?" : "New to Eventra?"}</span>
+              <button
+                className="min-h-11 font-bold text-rust underline underline-offset-4 disabled:opacity-60"
+                type="button" disabled={pending} onClick={() => changeMode(registering ? "login" : "register")}
+              >
+                {registering ? "Go to sign in" : "Create an account"}
+              </button>
+            </div>
           </div>
         </section>
       </main>

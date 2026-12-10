@@ -126,10 +126,11 @@ test("admin creates, edits, adds seats and deletes an event through the UI", asy
 
 test("a failed catalog request can be retried", async ({ page, request }) => {
   const attendee = await account(request);
-  await page.route("**/api/events", (route) => route.fulfill({ status: 503 }), { times: 1 });
+  await page.route("**/api/events", (route) => route.fulfill({ status: 503 }));
   await login(page, attendee);
   await expect(page.getByRole("heading", { name: "Explore events" })).toBeVisible();
   await expect(page.getByRole("alert")).toContainText("Could not load events.");
+  await page.unroute("**/api/events");
   const recovered = page.waitForResponse((response) =>
     response.url().endsWith("/api/events") && response.status() === 200,
   );
