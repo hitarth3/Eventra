@@ -6,7 +6,9 @@ from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 
-from app.identity.router import router
+from app.events.router import router as events_router
+from app.events.service import EventService
+from app.identity.router import router as identity_router
 from app.identity.service import IdentityService
 from app.problems import (
     Problem,
@@ -31,6 +33,7 @@ def create_app(
 
     app = FastAPI(title="Eventra")
     app.state.identity = IdentityService(database_url, jwt_secret)
+    app.state.events = EventService(database_url)
     app.add_exception_handler(Problem, handle_problem)
     app.add_exception_handler(RequestValidationError, handle_validation)
     app.add_exception_handler(HTTPException, handle_http_error)
@@ -46,5 +49,6 @@ def create_app(
         response.headers["X-Request-ID"] = request.state.request_id
         return response
 
-    app.include_router(router)
+    app.include_router(identity_router)
+    app.include_router(events_router)
     return app
