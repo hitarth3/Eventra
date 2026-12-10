@@ -5,6 +5,7 @@ from psycopg import sql
 from psycopg.errors import UniqueViolation
 from psycopg.rows import class_row
 
+from .inventory import lock_inventory
 from .schemas import MAX_SEATS, EventCreate, EventFilters, EventInput, EventView
 
 EVENT_COLUMNS = sql.SQL(
@@ -122,13 +123,10 @@ class EventService:
             RETURNING {}
         """).format(EVENT_COLUMNS)
         with psycopg.connect(self.database_url) as connection:
-            current = connection.execute(
-                "SELECT total_seats FROM events WHERE id = %s AND archived_at IS NULL FOR UPDATE",
-                (event_id,),
-            ).fetchone()
-            if current is None:
+            current = lock_inventory(connection, event_id)
+            if current is None or current.archived_at is not None:
                 raise EventNotFound
-            if current[0] + seats > MAX_SEATS:
+            if current.total_seats + seats > MAX_SEATS:
                 raise SeatLimitExceeded
             with connection.cursor(row_factory=class_row(EventView)) as cursor:
                 cursor.execute(query, {"id": event_id, "seats": seats})

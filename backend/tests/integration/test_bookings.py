@@ -340,8 +340,6 @@ def test_booking_insert_failure_rolls_back_inventory(
     database_url,
     jwt_secret,
 ):
-    warmup = seed_event()
-    booked(client, warmup, owner[1])
     event_id = seed_event()
     with psycopg.connect(database_url) as connection:
         connection.execute("""
@@ -366,8 +364,6 @@ def test_booking_waiting_on_event_lock_rechecks_wall_clock(
     client, seed_event, owner, database_url
 ):
     event_id = seed_event()
-    # A successful request on another event marks the intended missing behavior during Red.
-    booked(client, seed_event(), owner[1])
     with ThreadPoolExecutor(max_workers=1) as pool:
         with (
             psycopg.connect(database_url) as blocker,

@@ -5,6 +5,7 @@ import psycopg
 from psycopg import Connection, sql
 from psycopg.rows import TupleRow, class_row
 
+from app.events.inventory import adjust_availability, lock_inventory
 from app.events.service import EventNotFound
 
 from .schemas import BookingView
@@ -69,29 +70,19 @@ class BookingService:
 
     def book(self, event_id: UUID, user_id: UUID, tickets: int) -> BookingView:
         with psycopg.connect(self.database_url) as connection:
-            event = connection.execute(
-                """
-                SELECT starts_at, seats_available, ticket_price_minor
-                FROM events WHERE id = %s AND archived_at IS NULL FOR UPDATE
-                """,
-                (event_id,),
-            ).fetchone()
-            if event is None:
+            event = lock_inventory(connection, event_id)
+            if event is None or event.archived_at is not None:
                 raise EventNotFound
-            starts_at, seats_available, unit_price = event
-            booked_at = _checked_time(connection, starts_at)
-            if tickets > seats_available:
-                raise InsufficientSeats(seats_available)
-            connection.execute(
-                "UPDATE events SET seats_available = seats_available - %s WHERE id = %s",
-                (tickets, event_id),
-            )
+            booked_at = _checked_time(connection, event.starts_at)
+            if tickets > event.seats_available:
+                raise InsufficientSeats(event.seats_available)
+            adjust_availability(connection, event_id, -tickets)
             booking_id = connection.execute(
                 """
                 INSERT INTO bookings (event_id, user_id, tickets, unit_price_minor, booked_at)
                 VALUES (%s, %s, %s, %s, %s) RETURNING id
                 """,
-                (event_id, user_id, tickets, unit_price, booked_at),
+                (event_id, user_id, tickets, event.ticket_price_minor, booked_at),
             ).fetchone()[0]
             return _booking_view(connection, booking_id, user_id)
 
@@ -114,10 +105,7 @@ class BookingService:
             if booking_event is None:
                 raise BookingNotFound
             event_id = booking_event[0]
-            event = connection.execute(
-                "SELECT starts_at FROM events WHERE id = %s FOR UPDATE",
-                (event_id,),
-            ).fetchone()
+            event = lock_inventory(connection, event_id)
             if event is None:
                 raise BookingNotFound
             booking = connection.execute(
@@ -129,13 +117,10 @@ class BookingService:
             tickets, status = booking
             if status == "cancelled":
                 raise BookingAlreadyCancelled
-            cancelled_at = _checked_time(connection, event[0])
+            cancelled_at = _checked_time(connection, event.starts_at)
             connection.execute(
                 "UPDATE bookings SET status = 'cancelled', cancelled_at = %s WHERE id = %s AND user_id = %s",
                 (cancelled_at, booking_id, user_id),
             )
-            connection.execute(
-                "UPDATE events SET seats_available = seats_available + %s WHERE id = %s",
-                (tickets, event_id),
-            )
+            adjust_availability(connection, event_id, tickets)
             return _booking_view(connection, booking_id, user_id)
