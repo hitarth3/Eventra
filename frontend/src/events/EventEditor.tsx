@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
-import { EventApiError, requestEvents } from "./api";
+import { HttpError } from "../shared/http";
+import { requestEvents } from "./api";
 import type { EventDetails, EventRecord } from "./api";
 import { istDateTimeInput, priceInPaise } from "./format";
 
@@ -72,11 +73,11 @@ export function EventEditor({ action, token, onClose, onAuthLost }: EditorProps)
       }
       onClose(copy.success);
     } catch (issue) {
-      if (issue instanceof EventApiError && issue.status === 401) {
+      if (issue instanceof HttpError && issue.status === 401) {
         onAuthLost();
-      } else if (issue instanceof EventApiError && issue.status < 500 && issue.message) {
+      } else if (issue instanceof HttpError && issue.status < 500 && issue.message) {
         setError(issue.message);
-      } else if (issue instanceof Error && !(issue instanceof EventApiError) && !(issue instanceof TypeError)) {
+      } else if (issue instanceof Error && !(issue instanceof HttpError) && !(issue instanceof TypeError)) {
         setError(issue.message);
       } else {
         setError("Could not confirm the change. Refresh the event list before trying again.");

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { EventApiError, requestEvents } from "./api";
+import { HttpError } from "../shared/http";
+import { requestEvents } from "./api";
 import type { EventRecord } from "./api";
 
 type Result =
@@ -21,11 +22,11 @@ export function useEventList(token: string, path: string, onAuthLost: () => void
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
-        if (error instanceof EventApiError && error.status === 401) {
+        if (error instanceof HttpError && error.status === 401) {
           onAuthLost();
           return;
         }
-        const message = error instanceof EventApiError && error.message
+        const message = error instanceof HttpError && error.message
           ? error.message
           : "Could not load events.";
         setResult({ status: "error", message });

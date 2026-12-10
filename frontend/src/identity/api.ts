@@ -1,3 +1,5 @@
+import { HttpError, requestJson } from "../shared/http";
+
 export type User = {
   id: string;
   email: string;
@@ -13,8 +15,6 @@ export type Session = {
   user: User;
 };
 
-type Problem = { detail?: string; fields?: FieldErrors };
-
 export class AuthError extends Error {
   constructor(message: string, readonly fields: FieldErrors = {}) {
     super(message);
@@ -22,15 +22,14 @@ export class AuthError extends Error {
 }
 
 async function authRequest<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`/api/auth/${path}`, options);
-  if (!response.ok) {
-    if (response.headers.get("Content-Type")?.includes("application/problem+json")) {
-      const problem: Problem = await response.json();
-      throw new AuthError(problem.detail ?? "Something went wrong.", problem.fields);
+  try {
+    return await requestJson<T>(`/api/auth/${path}`, options);
+  } catch (issue) {
+    if (issue instanceof HttpError) {
+      throw new AuthError(issue.message || "Eventra is temporarily unavailable. Please try again.", issue.fields);
     }
-    throw new AuthError("Eventra is temporarily unavailable. Please try again.");
+    throw issue;
   }
-  return response.json();
 }
 
 function postCredentials<T>(path: "login" | "register", credentials: Credentials) {

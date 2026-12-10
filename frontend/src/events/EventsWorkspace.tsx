@@ -20,7 +20,7 @@ export function EventsWorkspace({ session, onSignOut, onAuthLost }: WorkspacePro
   return (
     <>
       <header className="border-b border-rule bg-surface">
-        <div className="workspace-header mx-auto flex min-h-20 max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex min-h-20 max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-5 py-3 sm:px-8">
           <span className="font-display text-4xl font-semibold tracking-tight text-rust">Eventra</span>
           <nav aria-label="Events" className="flex flex-wrap items-center gap-2">
             <button type="button" className="workspace-nav" aria-current={!managing ? "page" : undefined}
