@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
+import { ticketCount } from "../bookings/api";
 import type { EventRecord } from "./api";
 import { displayPrice, displayStart } from "./format";
 
-export function EventCard({ event, controls }: { event: EventRecord; controls?: ReactNode }) {
+export function EventCard({ event, controls, showManagementDetails = false }: { event: EventRecord; controls?: ReactNode; showManagementDetails?: boolean }) {
   const headingId = `event-${event.id}`;
   const started = new Date(event.startsAt).getTime() <= Date.now();
 
@@ -19,14 +20,14 @@ export function EventCard({ event, controls }: { event: EventRecord; controls?: 
         <time className="mt-3 block text-sm font-semibold text-ink" dateTime={event.startsAt}>
           {displayStart(event.startsAt)}
         </time>
-        {controls && <p className="mt-1 text-sm text-muted [overflow-wrap:anywhere]">Code {event.eventCode}</p>}
+        {showManagementDetails && <p className="mt-1 text-sm text-muted [overflow-wrap:anywhere]">Code {event.eventCode}</p>}
       </div>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-dashed border-rule pt-4">
         <p className="font-display text-xl font-semibold">{displayPrice(event.ticketPriceMinor)}</p>
         <span className={`rounded-md px-2.5 py-1 text-sm font-bold ${started || event.seatsAvailable === 0 ? "bg-unavailable" : "bg-available"}`}>
-          {started ? "Event started" : event.seatsAvailable === 0 ? "Sold out" : `${event.seatsAvailable} tickets available`}
+          {started ? "Event started" : event.seatsAvailable === 0 ? "Sold out" : `${ticketCount(event.seatsAvailable)} available`}
         </span>
-        {started && controls && <p className="text-sm text-muted">{event.seatsAvailable} seats remaining</p>}
+        {started && showManagementDetails && <p className="text-sm text-muted">{event.seatsAvailable} seats remaining</p>}
       </div>
       {controls}
     </article>

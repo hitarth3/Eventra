@@ -1,17 +1,20 @@
 import { useRef, useState } from "react";
 
+import { useProtectedList } from "../shared/useProtectedList";
+import type { EventRecord } from "./api";
 import type { EventPageProps } from "./CatalogPage";
 import { EventCard } from "./EventCard";
 import { EventEditor } from "./EventEditor";
 import type { EventAction } from "./EventEditor";
-import { useEventList } from "./useEventList";
 
 export function AdminEventsPage({ token, onAuthLost }: EventPageProps) {
   const [action, setAction] = useState<EventAction | null>(null);
   const [notice, setNotice] = useState("");
   const trigger = useRef<HTMLElement | null>(null);
   const createButton = useRef<HTMLButtonElement>(null);
-  const { result, reload } = useEventList(token, "/admin", onAuthLost);
+  const { result, reload } = useProtectedList<EventRecord>(
+    token, "/api/events/admin", onAuthLost, "Could not load events.",
+  );
 
   function open(next: EventAction, button: HTMLElement) {
     trigger.current = button;
@@ -42,12 +45,12 @@ export function AdminEventsPage({ token, onAuthLost }: EventPageProps) {
       {notice && <p className="form-message mb-4" role="status">{notice}</p>}
       {result.status === "loading" && <p role="status" className="text-muted">Loading events…</p>}
       {result.status === "error" && <p className="form-message form-error" role="alert">{result.message}</p>}
-      {result.status === "ready" && (result.events.length === 0 ? (
+      {result.status === "ready" && (result.items.length === 0 ? (
         <p className="text-muted">No events to manage.</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {result.events.map((event) => (
-            <EventCard key={event.id} event={event} controls={
+          {result.items.map((event) => (
+            <EventCard key={event.id} event={event} showManagementDetails controls={
               <div className="flex flex-wrap gap-2">
                 <button className="secondary-action" type="button"
                   onClick={(click) => open({ kind: "edit", event }, click.currentTarget)}>Edit</button>
