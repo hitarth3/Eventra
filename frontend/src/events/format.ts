@@ -39,3 +39,7 @@ export function priceInPaise(rupees: string) {
   if (paise > MAX_PRICE_MINOR) throw new Error("The maximum price is ₹10,00,000.");
   return paise;
 }
+
+export function ticketCount(tickets: number) {
+  return `${tickets} ${tickets === 1 ? "ticket" : "tickets"}`;
+}

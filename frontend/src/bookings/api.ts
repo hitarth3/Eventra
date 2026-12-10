@@ -27,7 +27,3 @@ export function cancelBooking(token: string, bookingId: string) {
     headers: { Authorization: `Bearer ${token}` },
   });
 }
-
-export function ticketCount(tickets: number) {
-  return `${tickets} ${tickets === 1 ? "ticket" : "tickets"}`;
-}

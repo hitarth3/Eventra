@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 
-import { ticketCount } from "../bookings/api";
 import type { EventRecord } from "./api";
-import { displayPrice, displayStart } from "./format";
+import { displayPrice, displayStart, ticketCount } from "./format";
 
 export function EventCard({ event, controls, showManagementDetails = false }: { event: EventRecord; controls?: ReactNode; showManagementDetails?: boolean }) {
   const headingId = `event-${event.id}`;

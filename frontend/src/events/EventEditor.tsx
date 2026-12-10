@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import { HttpError } from "../shared/http";
+import { Modal } from "../shared/Modal";
 import { requestEvents } from "./api";
 import type { EventDetails, EventRecord } from "./api";
 import { istDateTimeInput, priceInPaise } from "./format";
@@ -25,19 +26,12 @@ type EditorProps = {
 };
 
 export function EventEditor({ action, token, onClose, onAuthLost }: EditorProps) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const inFlight = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const copy = dialogCopy[action.kind];
   const existing = action.kind === "create" ? undefined : action.event;
   const startInput = existing ? istDateTimeInput(existing.startsAt) : "";
-
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
-  }, []);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -89,16 +83,7 @@ export function EventEditor({ action, token, onClose, onAuthLost }: EditorProps)
   }
 
   return (
-    <dialog
-      ref={dialog}
-      className="event-dialog fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-lg border border-rule bg-surface p-5 text-ink sm:p-7"
-      aria-labelledby="editor-heading"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!pending) onClose();
-      }}
-    >
-      <h2 id="editor-heading" className="font-display text-3xl font-semibold">{copy.title}</h2>
+    <Modal title={copy.title} busy={pending} onDismiss={() => onClose()}>
       {error && <p className="form-message form-error mt-4" role="alert">{error}</p>}
       <form className="mt-5 space-y-5" onSubmit={save} aria-busy={pending}>
         <fieldset disabled={pending} className="min-w-0 space-y-4">
@@ -156,6 +141,6 @@ export function EventEditor({ action, token, onClose, onAuthLost }: EditorProps)
           </button>
         </div>
       </form>
-    </dialog>
+    </Modal>
   );
 }

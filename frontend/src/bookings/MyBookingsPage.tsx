@@ -2,12 +2,12 @@ import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import type { EventPageProps } from "../events/CatalogPage";
-import { displayPrice, displayStart } from "../events/format";
+import { displayPrice, displayStart, ticketCount } from "../events/format";
 import { HttpError } from "../shared/http";
 import { Modal } from "../shared/Modal";
 import { useEventClock } from "../shared/useEventClock";
 import { useProtectedList } from "../shared/useProtectedList";
-import { cancelBooking, ticketCount } from "./api";
+import { cancelBooking } from "./api";
 import type { BookingRecord } from "./api";
 
 export function MyBookingsPage({ token, onAuthLost }: EventPageProps) {

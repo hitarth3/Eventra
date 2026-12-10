@@ -54,7 +54,11 @@
   }
 
   .primary-action:disabled {
-    @apply cursor-wait opacity-75;
+    @apply cursor-not-allowed opacity-75;
+  }
+
+  [aria-busy="true"] .primary-action:disabled {
+    @apply cursor-wait;
   }
 
   .form-message {

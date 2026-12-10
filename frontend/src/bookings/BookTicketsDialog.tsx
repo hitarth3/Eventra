@@ -2,10 +2,10 @@ import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import type { EventRecord } from "../events/api";
-import { displayPrice, displayStart } from "../events/format";
+import { displayPrice, displayStart, ticketCount } from "../events/format";
 import { HttpError } from "../shared/http";
 import { Modal } from "../shared/Modal";
-import { bookTickets, ticketCount } from "./api";
+import { bookTickets } from "./api";
 import type { BookingRecord } from "./api";
 
 type BookTicketsProps = {
@@ -49,7 +49,7 @@ export function BookTicketsDialog({
         setAvailable(remaining);
         setError(remaining === 0
           ? "No tickets are available for this event."
-          : `Only ${ticketCount(remaining)} remain. Adjust the quantity to continue.`);
+          : `Only ${ticketCount(remaining)} available. Adjust the quantity to continue.`);
         onInventoryChange();
       } else if (issue instanceof HttpError && issue.status < 500) {
         setError(issue.message || "Could not book tickets.");
