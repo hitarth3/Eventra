@@ -1,0 +1,11 @@
+# Decisions and assumptions
+
+These entries distinguish the project's implementation choices from the kata requirements. Revisit an entry when source guidance, user feedback, or verification changes it.
+
+- **D01 · Proposed stack.** FastAPI, PostgreSQL, and React TypeScript with Tailwind. A modular monolith fits the single application and keeps inventory transactions local. PostgreSQL is also the integration-test database so locking behavior matches production.
+- **D02 · Accepted visual direction.** Use Vintage Ticket and the supplied palette in [Design](DESIGN.md). Assign status colors to quantities or confirmed bookings. Proposed unavailable color is #B8B8B8 with dark text, and proposed paper is #FAF6EE. General admission uses quantities. Premium gold may be an editorial accent.
+- **D03 · Proposed deletion semantics.** Use logical archival. Hide from the catalog and prevent new bookings and admin edits, retain prior bookings and reserve the archived code. Owner cancellation still follows the current start time and restores seats once. This preserves history while satisfying removal from the catalog.
+- **D04 · Proposed money and time.** One currency (INR), integer paise, explicit-offset inputs, UTC timestamps over the API, IST display. Use the event's current start after acquiring the lock. Editing an event updates its current details for existing bookings, while the stored booking total stays fixed.
+- **D05 · Proposed inventory and search.** Keep total capacity and availability together under an event-row lock. Initial capacity is set on creation, subsequent additions use Add seats. Bound capacity at one million and price at ₹1,000,000 per ticket for safe integer handling. Normalize event codes, combine filters with AND, and sort chronologically.
+- **D06 · Proposed authentication.** Use a short-lived Bearer JWT held in memory, with reauthentication after refresh or expiry. Read the role from the persisted account on protected requests and provision admins outside the public API.
+- **D07 · Submission route pending.** The owner chooses public GitHub or a verified bundle. Complete required evidence first. A hosted demo and CI have lower priority. Confirm the bundle upload destination from the original assessment materials if using that route.
