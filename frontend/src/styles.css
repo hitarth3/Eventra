@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --color-paper: #faf6ee;
+  --color-surface: #fffdf8;
+  --color-stub: #f2e9d7;
+  --color-ink: #24231f;
+  --color-muted: #575249;
+  --color-rule: #cfc1aa;
+  --color-rust: #b93f29;
+  --color-rust-dark: #96321f;
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-paper font-sans text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .ticket {
+    box-shadow: 0 3px 12px rgb(36 35 31 / 6%);
+  }
+
+  .field-label {
+    @apply block text-sm font-bold;
+  }
+
+  .field-input {
+    @apply mt-2 min-h-11 w-full rounded-md border bg-white px-3 py-2;
+    border-color: #8c8070;
+  }
+
+  .field-input[aria-invalid="true"] {
+    @apply border-rust;
+  }
+
+  .primary-action {
+    @apply min-h-11 rounded-md bg-rust px-5 py-2 font-bold text-white;
+  }
+
+  .primary-action:hover:not(:disabled) {
+    @apply bg-rust-dark;
+  }
+
+  .primary-action:disabled {
+    @apply cursor-wait opacity-75;
+  }
+
+  .form-message {
+    @apply rounded-md border border-rule bg-paper px-3 py-2 text-sm;
+  }
+
+  .form-error,
+  .field-error {
+    @apply text-rust-dark;
+  }
+
+  .form-error {
+    @apply border-rust;
+  }
+
+  .field-error {
+    @apply mt-2 text-sm font-semibold;
+  }
+}
