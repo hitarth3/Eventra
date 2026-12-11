@@ -80,4 +80,4 @@ Codex also helped specify and implement PostgreSQL-backed event filters and admi
 
 Codex also helped design and run the PostgreSQL contention tests, build the booking and cancellation workflows, and verify how the SPA responds when availability changes or a response is lost.
 
-The strategy, documentation, identity, catalog, and booking development chats are pending capture as complete histories under [prompts](prompts/) or as allowed public share links. Before submission, update this section with the tools used during implementation, specific examples, personal reflection, and links to the resulting evidence.
+The original strategy and development chat histories are available as [redacted transcript files](prompts/README.md).

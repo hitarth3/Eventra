@@ -1,0 +1,1299 @@
+Incubyte Assessment Strategy
+Tool: ChatGPT
+Complete visible conversation. Permitted privacy redactions appear in brackets.
+
+================================================================
+User
+================================================================
+
+\
+Incubyte | Software Craftsperson Apprenticeship – Assessment Form
+Congratulations on being shortlisted for the next step of the Incubyte Software Craftsperson Apprenticeship selection process.
+
+Please complete this form and submit all the required details along with your assessment response.
+
+**Submission Deadline:** 13th December, 10:00 PM IST.
+
+Ensure that the information provided is accurate and that all links shared are accessible.
+
+For any queries or clarifications, please reach out to us at [hiring@incubyte.co](mailto:hiring@incubyte.co).
+
+Please note that all fields marked with an asterisk (\*) are mandatory.
+**[redacted personal email]** [Switch accounts]([redacted application link]\&service=wise)
+The name, email address and photo associated with your Google Account will be recorded when you upload files and submit this form
+Full Name\*
+E-mail\*
+Contact Number\*
+  Diploma/Bachelor's CGPI  \*
+Post Graduation CGPI
+  GitHub Profile Link  \*
+Assessment Submission Link  (git hub or git bundle link of the assessment)\*
+Any Other Relevant Link (Link relevant to assessment as in demo link etc.)  
+Show us one function, class, file or project you've written that you're proud of (git hub link). Why are you proud of it, and what would you still improve?
+\*
+A feature works on your laptop but fails for 1 in 20 users in production, and there are no error messages. How would you investigate?\*
+You're given a task in a language or framework you have never used, and it's due in 3 days. Describe how you'd spend the first day.\*
+  Resume  \*
+Upload 1 supported file: PDF or document. Max 100 MB.
+Never submit passwords through Google Forms.
+This content is neither created nor endorsed by Google. - Contact form owner - [Terms of Service](https://policies.google.com/terms) - [Privacy Policy](https://policies.google.com/privacy)
+Does this form look suspicious? [Report]([redacted application link])
+[Google Forms](https://www.google.com/forms/about/?utm_source=product\&utm_medium=forms_logo\&utm_campaign=forms) ([image](https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_dark_clr_74x24px.svg))
+
+What this company wants? Like how should we build? And what we will be doing? Some unique things. Just don't start building it. Analyze it, think it thoroughly and tell me what we will do. Then we will discuss and then we will start building it
+
+[User attached 3 files; file contents were not included]
+
+================================================================
+ChatGPT
+================================================================
+
+# Incubyte Assessment — Project Strategy
+
+After analyzing the assessment, job description, pre-placement FAQ and application form, I think we should approach this project differently from a typical placement assignment.
+
+**Incubyte is not simply hiring a full-stack developer. They are hiring someone who thinks like a software engineer, takes ownership of code quality, and understands why software is built in a particular way.**
+
+We should not focus on building the application with the maximum number of features. We should focus on building the most reliable, maintainable and well-tested application possible, with a polished user experience.
+
+We will only discuss and finalize the strategy right now. No implementation yet.
+
+## 1\. What does Incubyte actually want?
+
+Their job description and FAQ repeatedly emphasize the **HOW over the WHAT**\.
+
+| What they want | How we demonstrate it |
+|--------|--------|
+| Software craftsmanship | Readable, maintainable code |
+| Test-Driven Development | Write tests before implementation |
+| SOLID principles | Clear separation of responsibilities |
+| Extreme Programming | Small iterations and continuous feedback |
+| Extreme ownership | Handle development through deployment |
+| Product mindset | Understand real-world user problems |
+| AI-assisted development | Use AI responsibly and transparently |
+| DevOps | Automated testing and CI/CD |
+| Quality with pragmatism | Avoid unnecessary complexity |
+
+They have explicitly mentioned that developers review assessments, that copy-pasted code is easy to identify, and that live deployment, CI/CD and clean folder structure can help submissions stand out. fileciteturn0file0L3-L14
+
+Their job description also explicitly asks for AI-assisted development within a disciplined TDD workflow. fileciteturn0file1L77-L98
+
+### My interpretation of their evaluation priorities
+
+Suggested allocation of our development effort — not an official marking scheme.
+
+They have approximately 5–10 openings, no dedicated DSA round by default, and a separate craft round that evaluates your thought process. This means everything we build should be something you can confidently explain during an interview. fileciteturn0file0L26-L39
+
+## 2\. What exactly are we building?
+
+I suggest naming the application **Eventra — Reliable Event Ticket Booking**\.
+
+It will be a production-style event booking platform inspired by BookMyShow and Eventbrite, but focused on reliability, simplicity and software craftsmanship.
+
+image_group{"query":["modern event discovery ticket booking website UI minimal editorial event cards","modern event ticket checkout booking confirmation web UI","minimal event management admin dashboard web design"],"aspect_ratio":"16:9","layout":"bento"}
+
+Potential design inspiration, not a final design.
+
+### User features
+
+- Registration and login.
+- Discover upcoming events.
+- Search by name, venue, category, date and price.
+- Select ticket quantity and view total price.
+- Book tickets and receive confirmation.
+- View booking history.
+- Cancel eligible bookings.
+- Responsive mobile and desktop interface.
+
+### Admin features
+
+- Create, update and delete events.
+- Add additional seats.
+- Monitor seat availability.
+- View event occupancy and booking statistics (optional enhancement).
+
+The core user and admin functionality is mandatory according to the assessment. fileciteturn0file2L10-L37 fileciteturn0file2L55-L69
+
+---
+
+## 3\. Technology stack
+
+Since you already have experience with FastAPI, PostgreSQL, React and TypeScript through your previous projects, we can spend more time demonstrating engineering quality rather than learning an entirely new framework.
+
+Python with FastAPI is explicitly permitted, while React, HTML5, CSS3 and Tailwind are mandatory. fileciteturn0file2L11-L16 fileciteturn0file2L55-L58
+
+### What we should avoid
+
+Microservices, Kubernetes, Redis, Kafka, payment gateway integrations and unnecessary AI features.
+
+We have three days. A well-designed modular monolith is more appropriate than a complicated distributed system.
+
+---
+
+## 4\. System architecture
+
+Every layer has a specific responsibility.
+
+| Layer | Responsibility |
+|--------|--------|
+| Controller | Receives HTTP requests and returns responses |
+| Service | Implements business rules |
+| Repository | Handles database operations |
+| Schema | Validates input and output |
+| Model | Defines database entities |
+| Tests | Verifies expected behaviour |
+
+This will help us demonstrate SOLID principles naturally, without forcing design patterns into places where they are not needed.
+
+---
+
+## 5\. Unique features that can make us stand out
+
+Instead of adding ten unnecessary features, I would focus on solving real problems that other candidates might overlook.
+
+**1\. Concurrent booking protection — highest priority**
+
+Suppose an event has only one seat left and two users book simultaneously. A normal CRUD application may sell the same seat twice.
+
+We will use database transactions and row-level locking to guarantee that only one booking succeeds.
+
+Example: Two users compete for the last ticket.
+
+```svg
+<svg viewBox="0 0 320 174" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="100" y="5" width="120" height="33" rx="6" fill="#64748b" fill-opacity=".12" stroke="#64748b" /><text x="160" y="26" font-size="12" text-anchor="middle" fill="currentColor" font-weight="600">1 seat available</text><path d="M160 38 V48 H76 V61 M160 48 H244 V61" stroke="currentColor" opacity=".4" fill="none" /><rect x="8" y="61" width="136" height="32" rx="6" fill="#64748b" fill-opacity=".08" stroke="#64748b" /><rect x="176" y="61" width="136" height="32" rx="6" fill="#64748b" fill-opacity=".08" stroke="#64748b" /><text x="76" y="81" text-anchor="middle" fill="currentColor" font-size="11">User A: Book 1</text><text x="244" y="81" text-anchor="middle" fill="currentColor" font-size="11">User B: Book 1</text><path d="M76 93 V113 M244 93 V113" stroke="currentColor" opacity=".4" /><rect x="8" y="113" width="136" height="39" rx="6" fill="#16a34a" fill-opacity=".1" stroke="#16a34a" /><rect x="176" y="113" width="136" height="39" rx="6" fill="#dc2626" fill-opacity=".08" stroke="#dc2626" /><text x="76" y="129" font-size="11" font-weight="600" text-anchor="middle" fill="#16a34a">Booking confirmed</text><text x="76" y="142" font-size="10" text-anchor="middle" fill="currentColor">1 ticket allocated</text><text x="244" y="129" font-size="11" font-weight="600" text-anchor="middle" fill="#dc2626">Booking rejected</text><text x="244" y="142" font-size="10" text-anchor="middle" fill="currentColor">Event sold out</text><text x="160" y="169" font-size="10" text-anchor="middle" fill="currentColor">Final available seats: 0</text></svg>
+```
+
+**2\. Duplicate booking protection**
+
+If a user double-clicks Book Now or retries a request because of a slow internet connection, the same booking attempt should not create two bookings.
+
+We can implement idempotency keys for safe retries.
+
+---
+
+**3\. Historical price integrity**
+
+If a user books two tickets at ₹500 each and the admin later changes the price to ₹800, the original booking must still show ₹1,000.
+
+We will preserve the ticket price at booking time. This is also an explicit assessment requirement.
+
+---
+
+**4\. Digital event ticket**
+
+Generate a visually appealing ticket with a unique booking reference, event details and optional QR code. Users can print or save it.
+
+We won't claim that the QR code provides secure admission verification unless we actually implement that functionality.
+
+---
+
+**5\. Smart event management dashboard**
+
+Admins can see total events, sold-out events, occupancy, confirmed bookings and total booking value. This makes the admin experience more useful than basic CRUD forms.
+
+---
+
+**6\. Production observability**
+
+Structured logging, request IDs, health-check endpoints and consistent error responses.
+
+Interestingly, this also directly connects to their application form question about investigating a production issue without error messages.
+
+### Feature priority
+
+| Feature | Priority | Difficulty |
+|--------|--------|--------|
+| All assessment requirements | Mandatory | Medium |
+| Concurrent booking protection | Very high | Medium |
+| Structured logging | High | Easy |
+| Historical price integrity | Mandatory | Easy |
+| Duplicate booking protection | High | Medium |
+| Digital tickets | Optional | Easy |
+| Admin analytics | Optional | Easy |
+| Dark mode | Optional | Easy |
+| Waitlist system | Skip for now | Medium |
+| Payment integration | Skip | High |
+
+---
+
+## 6\. TDD — the most important part
+
+They explicitly require a visible **Red-Green-Refactor pattern in Git commit history**, especially for backend logic. fileciteturn0file2L72-L86
+
+This means we cannot build the entire application first and ask Codex to generate tests afterward.
+
+```svg
+<svg viewBox="0 0 320 236" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M202 46 Q285 70 266 135" fill="none" stroke="#dc2626" stroke-width="2" /><path d="M260 125 L266 137 L275 126" fill="none" stroke="#dc2626" stroke-width="2" /><path d="M220 190 Q160 225 100 190" fill="none" stroke="#16a34a" stroke-width="2" /><path d="M114 189 L98 189 L106 202" fill="none" stroke="#16a34a" stroke-width="2" /><path d="M54 135 Q35 70 118 46" fill="none" stroke="#3b82f6" stroke-width="2" /><path d="M105 43 L120 46 L111 57" fill="none" stroke="#3b82f6" stroke-width="2" /><circle cx="160" cy="46" r="42" fill="#dc2626" fill-opacity=".10" stroke="#dc2626" /><circle cx="264" cy="166" r="44" fill="#16a34a" fill-opacity=".10" stroke="#16a34a" /><circle cx="56" cy="166" r="44" fill="#3b82f6" fill-opacity=".10" stroke="#3b82f6" /><g text-anchor="middle" fill="currentColor"><text x="160" y="40" font-weight="600" font-size="14">RED</text><text x="160" y="56" font-size="10">Failing test</text><text x="264" y="160" font-weight="600" font-size="14">GREEN</text><text x="264" y="176" font-size="10">Make it pass</text><text x="56" y="160" font-weight="600" font-size="12">REFACTOR</text><text x="56" y="176" font-size="10">Improve code</text><text x="160" y="121" font-size="15" font-weight="600">TDD</text><text x="160" y="137" font-size="10">Repeat per behaviour</text></g></svg>
+```
+
+For example, when implementing ticket booking\:
+
+| Step | Git commit |
+|--------|--------|
+| Red | `test: reject booking when seats are insufficient` |
+| Green | `feat: validate available seats before booking` |
+| Refactor | `refactor: simplify booking validation` |
+| Red | `test: prevent concurrent bookings from overselling` |
+| Green | `feat: make booking transaction atomic` |
+
+These must be genuine commits reflecting actual development, not reconstructed or backdated history.
+
+### Test cases we should implement
+
+## Proposed test checklist
+
+/
+
+Our target should be around 85–90% or higher backend test coverage, with meaningful assertions. This is our proposed target, not an official cutoff.
+
+---
+
+## 7\. Database design
+
+We only need three primary tables.
+
+Proposed entity relationship diagram.
+
+Important engineering decisions\:
+
+- Money should use decimal values, not floating-point arithmetic.
+- Event and booking timestamps should be stored consistently in UTC.
+- Unique event codes should be enforced at the database level.
+- Booking creation and seat reduction should occur in one transaction.
+- Cancellation and seat restoration should also occur in one transaction.
+- Public registration must not allow users to assign themselves an admin role.
+
+### Ambiguous requirements we should document
+
+This is particularly useful for their craft round.
+
+| Question | Proposed decision |
+|--------|--------|
+| Can an admin delete an event with bookings? | Reject deletion to preserve booking records. |
+| Can a user book an event multiple times? | Yes, unless it is a duplicate retry of the same request. |
+| Can admin reduce seats below zero? | No. Seat inventory should be managed through controlled operations. |
+| Can a cancelled ticket be cancelled again? | No. Explicit assessment rule. |
+| Can users register as admins? | No. Admin accounts created through a controlled setup. |
+
+We should record these assumptions in the README so reviewers understand our reasoning.
+
+---
+
+## 8\. Frontend design strategy
+
+I want our application to look like a real product rather than a typical college project or a generic AI-generated website.
+
+Conceptual wireframe for the Eventra homepage.
+
+Design principles: forest-green and off-white colour palette, consistent typography, clean event cards, subtle animations, responsive layouts, proper loading skeletons, accessible forms and meaningful empty states.
+
+### Pages we will create
+
+| Page | Purpose |
+|--------|--------|
+| Login/Register | Authentication |
+| Discover Events | Search, filters and browsing |
+| Event Details | Event information and seat availability |
+| Booking Confirmation | Ticket quantity, price and confirmation |
+| My Bookings | Confirmed and cancelled tickets |
+| Admin Dashboard | Overview and statistics |
+| Manage Events | Create, edit, delete and add seats |
+
+---
+
+## 9\. AI usage — do not overlook this
+
+This is potentially one of the biggest rejection risks.
+
+According to page 3 and page 4 of the assessment, they require AI co-authorship for AI-assisted commits, a detailed **My AI Usage** README section and complete AI chat histories. fileciteturn0file2L88-L110 fileciteturn0file2L114-L136
+
+We will use AI as follows\:
+
+| Tool | Responsibility |
+|--------|--------|
+| ChatGPT | Requirement analysis and architecture discussion |
+| Codex | Incremental implementation following TDD |
+| Codex or Claude Code | Code review and edge-case analysis |
+| Human (you) | Decisions, verification and understanding |
+
+Every applicable commit should include the appropriate trailer, for example\:
+
+```text
+feat: implement atomic ticket booking
+
+Implemented booking transaction after verifying
+the failing integration test.
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+```
+
+We also need to preserve **this conversation** because we have already used AI for assessment planning.
+
+The repository should contain a `prompts/` folder with original AI conversation exports or complete conversation copies, or public share links as permitted.
+
+Do not summarize or rewrite those conversations. The assessment explicitly warns that edited or summarized AI history may lead to immediate rejection, although credential and personal information redactions are permitted.
+
+---
+
+## 10\. DevOps and GitHub strategy
+
+**GitHub Push**
+
+**Backend CI**
+
+Ruff · Pytest · Coverage
+
+**Frontend CI**
+
+ESLint · Vitest · Build
+
+**End-to-end tests**
+
+Playwright + PostgreSQL
+
+**All quality checks pass**
+
+**Vercel**
+
+Frontend deployment
+
+**Render**
+
+Backend deployment
+
+We should include GitHub Actions workflows, coverage reports, Docker Compose for local development, `.env.example`, database migrations and sample event data.
+
+A reviewer should be able to clone the repository and start the application with minimal effort.
+
+## 11\. Proposed folder structure
+
+```text
+eventra/
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   ├── core/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── repositories/
+│   │   ├── services/
+│   │   └── main.py
+│   ├── tests/
+│   │   ├── unit/
+│   │   └── integration/
+│   ├── migrations/
+│   └── pyproject.toml
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── features/
+│   │   ├── pages/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   └── types/
+│   └── tests/
+│
+├── e2e/
+├── prompts/
+├── docs/
+│   ├── decisions/
+│   └── screenshots/
+├── reports/
+├── .github/workflows/
+├── docker-compose.yml
+├── .env.example
+└── README.md
+```
+
+The `docs/decisions/` folder is another small differentiator. It can contain Architecture Decision Records explaining why we chose PostgreSQL, why we used a modular monolith, and how we prevent overbooking.
+
+This gives interviewers evidence of your thought process.
+
+---
+
+## 12\. Three-day execution roadmap
+
+The deadline is **13 December 2026, 10 PM IST**\. We have approximately three days.
+
+## Day 1 — December 11
+
+8–10 hours
+
+**Backend foundations and business logic**
+
+---
+
+## Day 2 — December 12
+
+8–10 hours
+
+**Frontend and integration**
+
+---
+
+## Day 3 — December 13
+
+7–9 hours
+
+**Production readiness and submission**
+
+Target submission: December 13, 8 PM IST, leaving a two-hour buffer.
+
+## 13\. Understanding their application form questions
+
+Even their form questions tell us something about their hiring philosophy.
+
+| Question | What they are evaluating |
+|--------|--------|
+| Show a project you're proud of. What would you improve? | Ownership, technical depth and self-awareness |
+| Works locally but fails for 1 in 20 users | Debugging, observability and systematic investigation |
+| Unknown framework with a three-day deadline | Adaptability, learning ability and prioritization |
+
+For your existing project, we could consider FinSightAI or AuraRetailOS. AuraRetailOS is particularly relevant to software craftsmanship and design principles, while FinSightAI demonstrates full-stack ownership.
+
+We should choose whichever project you can explain most confidently, rather than whichever sounds most technologically advanced.
+
+---
+
+## 14\. Final submission checklist
+
+## Submission readiness
+
+/
+
+## 15\. My recommended final approach
+
+| Decision | Recommendation |
+|--------|--------|
+| Project name | Eventra |
+| Architecture | Modular monolith |
+| Backend | FastAPI |
+| Frontend | React + TypeScript + Tailwind |
+| Database | PostgreSQL |
+| Development approach | Strict TDD |
+| Biggest differentiator | Concurrency-safe ticket booking |
+| Secondary differentiator | Production-grade logging and safe retries |
+| Visual differentiator | Premium UI and digital tickets |
+| Engineering differentiator | CI/CD, tests and architecture decisions |
+
+**Our goal should not be to submit the biggest project. It should be to submit a project that an experienced Incubyte developer would feel comfortable maintaining.**
+
+The name, stack, optional features, design and architecture above are proposals, not finalized decisions. Hosting availability has not yet been verified, and no implementation or repository has been created.
+
+Once we agree on this strategy, we can discuss the exact requirements, finalize the features and prepare a disciplined Codex workflow that builds one tested feature at a time rather than generating the whole application in a single prompt.
+
+================================================================
+User
+================================================================
+
+Okay, so I like the strategies. And tell me what the document should be made while vibe coding like design MD, agents MD and all that. Just tell me first before making it and what should be made and what's the whole process of building it
+
+================================================================
+ChatGPT
+================================================================
+
+For this assessment, we should use **documentation-driven development combined with Test-Driven Development (TDD)**, rather than conventional vibe coding.
+
+Before Codex writes any application code, we should establish a set of Markdown documents that define the requirements, architecture, design, coding standards, testing strategy and development workflow.
+
+This will ensure that every AI coding session follows the same rules, maintains consistency and avoids unnecessary token consumption.
+
+The overall process will be\:
+
+# 1\. Documents we should create
+
+I recommend 12 primary Markdown documents. Each document should have a specific purpose, with minimal duplication.
+
+| Document | Purpose | Priority |
+|--------|--------|--------|
+| `AGENTS.md` | Master instructions for AI agents | Essential |
+| `PRD.md` | Product requirements | Essential |
+| `DESIGN.md` | UI/UX design system | Essential |
+| `ARCHITECTURE.md` | System architecture | Essential |
+| `DATABASE.md` | Schema, constraints and transactions | Essential |
+| `API.md` | API contracts | Essential |
+| `TESTING.md` | TDD rules and test strategy | Essential |
+| `TASKS.md` | Development roadmap and task tracking | Essential |
+| `DECISIONS.md` | Technical decisions and reasoning | High |
+| `SECURITY.md` | Security requirements | High |
+| `DEPLOYMENT.md` | Infrastructure and CI/CD | High |
+| `README.md` | Final reviewer-facing documentation | Mandatory |
+
+These particular planning documents are our proposed approach, not an Incubyte-mandated file list. However, the assessment explicitly requires TDD, descriptive Git commits, clean code, a comprehensive README, test reports and transparent AI usage. fileciteturn0file2L72-L124
+
+# 2\. What each document will contain
+
+## 1\. AGENTS.md
+
+Master instruction file for Codex
+
+This is the most important file for AI-assisted development. It controls how the coding agent should work throughout the project.
+
+- Project overview and technology stack.
+- Mandatory TDD workflow.
+- Coding standards and naming conventions.
+- SOLID principles and architectural boundaries.
+- Rules for creating Git commits.
+- AI co-author requirements.
+- Which documents to consult before each task.
+- No unnecessary dependencies or abstractions.
+- Never modify unrelated files.
+- Never weaken tests just to make them pass.
+- Ask before changing approved architectural decisions.
+
+**Purpose\:** Every coding session follows the same engineering discipline.
+
+---
+
+## 2\. PRD.md
+
+Product Requirements Document
+
+Defines exactly what Eventra must do.
+
+- Product vision and objectives.
+- User and admin personas.
+- Functional requirements.
+- Non-functional requirements.
+- User stories and acceptance criteria.
+- Business rules.
+- Mandatory versus optional features.
+- Project scope and exclusions.
+
+**Purpose\:** Prevent AI from inventing features or ignoring assessment requirements.
+
+---
+
+## 3\. DESIGN.md
+
+Frontend design system
+
+Defines how every page and component should look and behave.
+
+- Colour palette and typography.
+- Spacing and grid system.
+- Buttons, cards, inputs and modals.
+- Desktop and mobile layouts.
+- Loading, empty, success and error states.
+- Animations and transitions.
+- Accessibility guidelines.
+- Page-level design references.
+
+**Purpose\:** Avoid inconsistent, generic AI-generated UI.
+
+---
+
+## 4\. ARCHITECTURE.md
+
+Technical blueprint
+
+- System architecture diagram.
+- Frontend and backend folder structure.
+- Modular monolith design.
+- Controller, service and repository responsibilities.
+- Dependency management.
+- Request lifecycle.
+- Transaction management.
+- Error handling and logging.
+
+**Purpose\:** Ensure the AI does not mix business logic, database queries and HTTP handling.
+
+---
+
+## 5\. DATABASE.md
+
+Database design and integrity rules
+
+- ER diagram.
+- Tables and column definitions.
+- Relationships and foreign keys.
+- Unique constraints and indexes.
+- Migration strategy.
+- Transaction boundaries.
+- Concurrent booking protection.
+- Historical booking price preservation.
+
+**Purpose\:** Protect data integrity even when multiple users access the system simultaneously.
+
+---
+
+## 6\. API.md
+
+Frontend-backend contract
+
+- All REST API endpoints.
+- Request and response structures.
+- Authentication requirements.
+- HTTP status codes.
+- Standard error response format.
+- Filtering and search parameters.
+- Role-based permissions.
+
+**Purpose\:** Allow frontend and backend development without mismatched API expectations. FastAPI's generated OpenAPI specification should remain the executable API reference.
+
+---
+
+## 7\. TESTING.md
+
+Quality assurance and TDD instructions
+
+- Red-Green-Refactor workflow.
+- Unit testing strategy.
+- Integration testing strategy.
+- End-to-end testing strategy.
+- Test naming conventions.
+- Mocking guidelines.
+- Business rule test matrix.
+- Concurrency test scenarios.
+- Coverage targets.
+- Test report generation.
+
+**Purpose\:** Satisfy Incubyte's most important engineering expectations.
+
+---
+
+## 8\. TASKS.md
+
+Project execution and progress tracking
+
+- Development phases.
+- Task IDs and dependencies.
+- Acceptance criteria.
+- Pending, in-progress and completed tasks.
+- Test verification status.
+- Relevant Git commit references.
+- Blockers and remaining work.
+
+**Purpose\:** Allow Codex to resume work in a new session without understanding the entire previous conversation.
+
+---
+
+## 9\. DECISIONS.md
+
+Architecture Decision Records (ADRs)
+
+This will document our reasoning behind important decisions.
+
+- Why PostgreSQL instead of MongoDB?
+- Why FastAPI instead of Express?
+- Why a modular monolith?
+- Why database locking for booking?
+- Why not implement a payment gateway?
+- How should event deletion affect bookings?
+
+Each decision will include its context, alternatives, chosen approach and trade-offs.
+
+**Purpose\:** Demonstrate engineering judgment during the craft round.
+
+---
+
+## 10\. SECURITY.md
+
+Application security guidelines
+
+- Password hashing.
+- JWT expiration and handling.
+- Role-based access control.
+- Input validation.
+- SQL injection prevention.
+- CORS configuration.
+- Secrets management.
+- Authentication rate limiting.
+- Booking ownership validation.
+
+**Purpose\:** Ensure security is considered during implementation, not added at the end.
+
+---
+
+## 11\. DEPLOYMENT.md
+
+DevOps and infrastructure
+
+- Local environment setup.
+- Docker configuration.
+- GitHub Actions workflows.
+- Environment variables.
+- Database migrations.
+- Deployment strategy.
+- Health checks.
+- Production verification and rollback.
+
+**Purpose\:** Make the project reproducible and deployable.
+
+---
+
+## 12\. README.md
+
+Main document for Incubyte reviewers
+
+- Project overview.
+- Features and screenshots.
+- Technology stack.
+- Architecture overview.
+- Installation instructions.
+- Testing commands and actual results.
+- Live deployment link.
+- Technical decisions and trade-offs.
+- Mandatory My AI Usage section.
+- Known limitations and future improvements.
+
+**Purpose\:** Make a strong first impression when an Incubyte developer opens our GitHub repository.
+
+# 3\. Complete documentation structure
+
+We should avoid keeping every document in the root directory.
+
+```text
+eventra/
+│
+├── AGENTS.md
+├── README.md
+├── TASKS.md
+│
+├── docs/
+│   ├── PRD.md
+│   ├── DESIGN.md
+│   ├── ARCHITECTURE.md
+│   ├── DATABASE.md
+│   ├── API.md
+│   ├── TESTING.md
+│   ├── DECISIONS.md
+│   ├── SECURITY.md
+│   ├── DEPLOYMENT.md
+│   └── screenshots/
+│
+├── prompts/
+│   └── Original AI conversation histories
+│
+├── reports/
+│   ├── Backend test reports
+│   ├── Frontend test reports
+│   └── Coverage reports
+│
+├── backend/
+├── frontend/
+├── e2e/
+│
+├── .github/
+│   └── workflows/
+│
+├── .env.example
+├── .gitignore
+└── docker-compose.yml
+```
+
+We don't need separate instruction files for every AI tool initially. `AGENTS.md` can serve as the central instruction document for Codex, with other tool-specific instructions added only if necessary.
+
+# 4\. How AI agents will work together
+
+Rather than using multiple agents that randomly change the codebase, we should follow an orchestrated workflow with specific responsibilities.
+
+**[redacted personal name or account] — Product Owner**
+
+Requirements · Decisions · Approval
+
+**Orchestrator Agent**
+
+AGENTS.md · PRD.md · TASKS.md
+
+**Quality Gate**
+
+Tests · Review · Git commit
+
+**DevOps Agent**
+
+CI/CD · Deployment · Verification
+
+These are logical agent roles. We can use a single Codex session for multiple roles when appropriate. We do not need to build a separate multi-agent framework or run seven agents continuously.
+
+| Agent | Primary documents to read |
+|--------|--------|
+| Orchestrator | AGENTS, PRD, TASKS |
+| Architect | PRD, ARCHITECTURE, DATABASE |
+| Designer | PRD, DESIGN |
+| Testing | PRD, TESTING, API |
+| Backend | ARCHITECTURE, DATABASE, API |
+| Frontend | DESIGN, API, PRD |
+| Reviewer | AGENTS, TESTING, SECURITY |
+| DevOps | DEPLOYMENT, TESTING |
+
+This selective document-loading approach will also help reduce token usage.
+
+# 5\. The complete development process
+
+Estimated effort: **21–29 focused hours.** This is a planning estimate, not a guarantee. We will drop optional features before compromising mandatory functionality or testing.
+
+# 6\. How each feature will actually be developed
+
+This workflow is particularly important for Incubyte.
+
+Suppose we are implementing ticket booking.
+
+TASK BKG-001
+
+## Book available tickets
+
+As a customer, I want to book tickets so that I can attend an event.
+
+---
+
+**Acceptance criteria**
+
+Given an event with 10 available seats, when a user books 3 tickets priced at ₹500 each, the booking should be confirmed, the total price should be ₹1,500 and the remaining seats should be 7.
+
+---
+
+Step 1 — RED
+
+Write the test first and run it. Verify that it fails because the behaviour is not implemented.
+
+Commit: test: define successful ticket booking behaviour
+
+Step 2 — GREEN
+
+Implement the minimum correct code required to pass the test. Run the relevant tests.
+
+Commit: feat: implement ticket booking
+
+Step 3 — REFACTOR
+
+Improve readability, remove genuine duplication and review responsibilities without changing behaviour.
+
+Commit: refactor: simplify booking service
+
+**Step 4 — VERIFY**
+
+Run the full relevant test suite, inspect the changes, update TASKS.md and proceed to the next behaviour.
+
+Every AI-assisted commit must include the required co-author trailer. We will only create refactoring commits when an actual refactoring is needed.
+
+We will repeat this cycle for all important business rules. This creates the authentic development history Incubyte expects.
+
+# 7\. Token-efficient vibe coding strategy
+
+Since we will be using Codex extensively, we should avoid repeatedly asking it to analyze the complete project.
+
+| Typical vibe coding | Our approach |
+|--------|--------|
+| One massive prompt | Small task-specific prompts |
+| Generate everything together | Implement one behaviour at a time |
+| Read the entire repository repeatedly | Read relevant files and documents |
+| Repeat architectural instructions | Centralize them in AGENTS.md |
+| Maintain context through long chats | Maintain progress in TASKS.md |
+| Fix bugs after development | Write tests before implementation |
+| Rewrite entire files unnecessarily | Make targeted changes |
+| Add packages for every problem | Prefer existing dependencies |
+| Trust generated code | Verify tests and manually review |
+
+### What a normal Codex task prompt will look like
+
+For example, during implementation, we could give Codex instructions like\:
+
+:::writing{variant="standard" id="58321"}
+Read AGENTS.md and identify task BKG-001 in TASKS.md.
+
+Read only the relevant sections of PRD.md, API.md, DATABASE.md and TESTING.md.
+
+Follow the approved Red-Green-Refactor workflow.
+
+1. Review the acceptance criteria.
+2. Write the failing test.
+3. Run and verify the failure.
+4. Commit the test with the required AI co-author trailer.
+5. Implement the minimum correct solution.
+6. Verify that the test passes.
+7. Refactor only where necessary.
+8. Run the relevant regression tests.
+9. Update TASKS.md.
+
+Do not implement unrelated features, modify approved architecture or introduce unnecessary dependencies.
+
+Report changed files, test results, commits and remaining concerns.
+:::
+
+This is an illustrative future prompt. We are not executing it yet.
+
+# 8\. UI design direction
+
+Before implementing the frontend, we should finalize the visual style and document it in DESIGN.md.
+
+image_group{"query":["modern minimal editorial event ticket booking website cream forest green design"],"aspect_ratio":"4:3","layout":"carousel","num_per_query":1}
+
+**Premium minimal**
+
+Clean typography, cream backgrounds, forest-green accents.
+
+image_group{"query":["modern event booking website dark purple bold concert cards UI design"],"aspect_ratio":"4:3","layout":"carousel","num_per_query":1}
+
+**Entertainment focused**
+
+Bold typography, immersive imagery and energetic colours.
+
+image_group{"query":["modern monochrome Swiss typography event listing website clean design"],"aspect_ratio":"4:3","layout":"carousel","num_per_query":1}
+
+**Editorial**
+
+Strong hierarchy, monochrome colours and structured layouts.
+
+image_group{"query":["modern minimal saas event management dashboard light mode clean interface"],"aspect_ratio":"4:3","layout":"carousel","num_per_query":1}
+
+**Professional SaaS**
+
+Functional dashboards, consistent components and clear data.
+
+I would combine **premium minimal for the customer-facing application and professional SaaS for the admin dashboard.**
+
+**Proposed colour palette**
+
+We will keep one shared design system for both customer and admin interfaces.
+
+# 9\. Additional engineering practices that will make us stand out
+
+| Practice | Benefit |
+|--------|--------|
+| Acceptance criteria | Demonstrates requirement understanding |
+| Architecture Decision Records | Shows technical reasoning |
+| Meaningful Git history | Demonstrates incremental development |
+| Database concurrency tests | Proves protection against overbooking |
+| Injected clock for time-dependent tests | Makes past-event tests deterministic |
+| Seed data | Makes the application easy to demonstrate |
+| Structured logging | Helps diagnose production failures |
+| Automated CI quality checks | Prevents regressions |
+| Requirement-to-test mapping | Proves assessment requirements are covered |
+| Definition of Done | Ensures consistent quality per feature |
+
+The requirement-to-test mapping is an especially good addition.
+
+For example\:
+
+| Requirement ID | Requirement | Verifying test |
+|--------|--------|--------|
+| BR-01 | Unique event code | `test_duplicate_event_code` |
+| BR-02 | Positive whole ticket count | `test_invalid_ticket_count` |
+| BR-03 | No past event booking | `test_reject_past_event` |
+| BR-04 | Preserve booking price | `test_booking_price_snapshot` |
+| BR-05 | Cancellation restores seats | `test_cancel_restores_seats` |
+| BR-06 | Prevent double cancellation | `test_reject_double_cancellation` |
+
+These are proposed test names, not implemented tests.
+
+# 10\. Definition of Done
+
+We should include this in AGENTS.md so that Codex cannot simply declare a feature completed after writing code.
+
+**Feature quality gate**
+
+/
+
+# 11\. What we should not do
+
+- Generate thousands of lines of code using a single prompt.
+- Create unnecessary design patterns just to demonstrate SOLID.
+- Build a complicated agent orchestration framework.
+- Write tests only after completing the application.
+- Fabricate or backdate Git commits.
+- Create documentation that does not match the actual implementation.
+- Hide AI usage or rewrite original AI histories.
+- Spend more time on documentation than on building and testing.
+
+Incubyte explicitly values quality with pragmatism. Our development process itself should demonstrate that value.
+
+# 12\. Final development strategy
+
+# Eventra — Engineering Blueprint
+
+---
+
+## What we should do next
+
+Before creating any documents or writing application code, we should finalize these five things\:
+
+1. **Product scope\:** Mandatory features and selected unique features.
+2. **Design\:** Visual theme, pages and user experience.
+3. **Architecture\:** Technology stack and technical decisions.
+4. **AI workflow\:** Agent roles, instructions and testing discipline.
+5. **Execution plan\:** Exact task ordering and acceptance criteria.
+
+Then we will create the Markdown documents, review them, initialize the fresh repository and start implementation in small, test-driven increments.
+
+I would call our approach **AI-Augmented Software Craftsmanship**, rather than simply vibe coding. That aligns directly with what Incubyte is looking for.
+
+No documents, repository or application code have been created yet. All the decisions above remain proposals for us to finalize together.
+
+================================================================
+User
+================================================================
+
+## **My recommendation for your project**
+
+For your Incubyte assessment, I would choose **Vintage Ticket** or **Forest & Citron**. Both have a distinctive identity without requiring complicated visual effects.
+
+|   |
+| - |
+
+Design element
+
+|   |
+| - |
+
+Vintage Ticket
+
+|   |
+| - |
+
+Forest & Citron
+
+|   |
+| - |
+
+Typography
+
+|   |
+| - |
+
+Manrope + Fraunces
+
+|   |
+| - |
+
+Manrope
+
+|   |
+| - |
+
+Personality
+
+|   |
+| - |
+
+Warm, creative
+
+|   |
+| - |
+
+Premium, modern
+
+|   |
+| - |
+
+Corner radius
+
+|   |
+| - |
+
+6–8px
+
+|   |
+| - |
+
+8–12px
+
+|   |
+| - |
+
+Shadows
+
+|   |
+| - |
+
+Minimal
+
+|   |
+| - |
+
+Minimal
+
+|   |
+| - |
+
+Visual style
+
+|   |
+| - |
+
+Editorial
+
+|   |
+| - |
+
+Contemporary
+
+|   |
+| - |
+
+Gradients
+
+|   |
+| - |
+
+None
+
+|   |
+| - |
+
+None
+
+### **Recommended seat selection colors**
+
+Available
+
+\#DCDDD3
+
+Selected
+
+\#B93F29
+
+Premium
+
+\#D9B66F
+
+Booked
+
+\#686D69
+
+Unavailable
+
+Use this current palette and let's start building one by one document. You can continue this work on like on work mode and create a project and create it in documents, document folder. Add one naming like you gave the name Alantra which is good. So give that name, Eventra and all that. And start in that folder, start building the structure. And in that structure, start building document one by one. Focus it, analyze it
+
+================================================================
+ChatGPT
+================================================================
+
+I've created a new Work mode session for **Eventra**, with instructions to create the project inside your Documents folder and build the documentation one file at a time.
+
+## 1\. Finalized design direction
+
+We'll use **Vintage Ticket** as Eventra's visual identity.
+
+DISCOVER · BOOK · EXPERIENCE
+
+# Eventra.
+
+Great experiences. Memorable moments.
+
+---
+
+Explore events
+
+My tickets
+
+The unavailable colour and cream background are proposed additions to your palette.
+
+| Design element | Final direction |
+|--------|--------|
+| Project name | Eventra |
+| Typography | Manrope + Fraunces |
+| Personality | Warm, creative, premium |
+| Border radius | 6–8px |
+| Shadows | Minimal |
+| Gradients | None |
+| Visual style | Vintage editorial |
+| Responsiveness | Mobile and desktop |
+| Accessibility | Keyboard navigation, contrast and clear labels |
+
+## 2\. Project location and structure
+
+The requested structure in Work mode is\:
+
+```text
+Documents/
+└── Eventra/
+    ├── AGENTS.md
+    ├── README.md
+    ├── TASKS.md
+    ├── docs/
+    │   ├── PRD.md
+    │   ├── DESIGN.md
+    │   ├── ARCHITECTURE.md
+    │   ├── DATABASE.md
+    │   ├── API.md
+    │   ├── TESTING.md
+    │   ├── DECISIONS.md
+    │   ├── SECURITY.md
+    │   ├── DEPLOYMENT.md
+    │   └── screenshots/
+    ├── prompts/
+    ├── reports/
+    ├── backend/
+    ├── frontend/
+    └── e2e/
+```
+
+## 3\. Document creation order
+
+## 4\. Non-negotiable development rules
+
+- Genuine Red-Green-Refactor development.
+- Original AI conversation histories preserved.
+- AI co-author attribution in applicable commits.
+- No overengineering or unnecessary dependencies.
+- All mandatory requirements completed before optional features.
+- Documentation must remain consistent with implementation.
+- Every architectural decision must be explainable during the interview.
+
+One important detail: Incubyte requires quantity-based ticket booking, not individually assigned seats. We will preserve your seat-selection colour palette without unnecessarily expanding the assessment scope.
+
+**The Work mode session has been created successfully.** It has received the assessment documents, design direction, project structure and development instructions. Actual folder and file creation will be handled there; I haven't verified their creation yet.
+
+For now, the scope is documentation and project structure only. No application implementation until the engineering blueprint is ready.
+
+================================================================
+User
+================================================================
+
+Is it said that like I need to go authored with code and he should commit or are we just thinking that it should be like that?
+
+================================================================
+ChatGPT
+================================================================
+
+Yes, **AI co-authorship is explicitly mandatory according to Incubyte's assessment PDF.** It is not something we invented.
+
+### 1\. What Incubyte explicitly says
+
+On **page 3, under AI Usage Policy**, they state\:
+
+> For every commit where you used an AI tool (for generating boilerplate, writing tests, debugging, etc.), you must add the AI as a co-author.
+
+They also provide an example of how to add the co-author trailer. fileciteturn0file2L88-L102
+
+For example, if we use Codex\:
+
+```bash
+git commit -m "feat: implement ticket booking
+
+Used Codex to implement transaction logic.
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>"
+```
+
+### 2\. Does Codex itself need to make the commit?
+
+**No.** They do not explicitly require Codex to execute the Git commit. Either you or Codex can execute it, but AI-assisted commits must contain the co-author trailer.
+
+### 3\. Mandatory requirements vs our recommendations
+
+| Practice | Status |
+|--------|--------|
+| AI co-author trailer on every AI-assisted commit | Mandatory |
+| Frequent, descriptive Git commits | Mandatory |
+| Red-Green-Refactor visible in Git history | Mandatory |
+| Original AI conversation histories | Mandatory |
+| My AI Usage section in README | Mandatory |
+| Test report | Mandatory |
+| Fresh Git repository | Mandatory |
+| Codex executing Git commits | Our recommendation |
+| AGENTS.md | Our recommendation |
+| DESIGN.md and other planning documents | Our recommendation |
+| CI/CD pipeline | Recommended by Incubyte |
+| Live deployment | Optional brownie points |
+| Conventional commit prefixes (`feat:`, `test:`, `refactor:`\) | Our recommendation |
+
+### 4\. Who should make the commits?
+
+I recommend letting Codex execute commits after verifying each development stage, while keeping you as the Git author and Codex as the co-author wherever AI assistance was used.
+
+This reduces manual effort while preserving genuine development history.
+
+**Even our initial documentation commits should include AI co-authorship**, because we are using AI to prepare those documents. The requirement is not limited to application code.
