@@ -4,12 +4,12 @@
 
 | Phase | Commit | Observed result |
 | --- | --- | --- |
-| API Red | `b90705f` | All 21 new cases failed with the booking routes missing. |
-| API Green | `f129875` | 81 integration tests passed, including 21 new booking cases. |
-| API Refactor | `25580ff` | 81 tests passed after sharing the event-row lock with admin seat additions. |
-| Browser Red | `f6dafd9` | Three browser tests reached the catalog and failed at its missing Book button. |
-| Browser Green | `96c0324` | Eight Chrome tests passed, including five existing event and identity flows. |
-| Browser Refactor | `be94f5e` | Eight Chrome tests, TypeScript, and production build passed after sharing the modal. |
+| API Red | `15ce591` | All 21 new cases failed with the booking routes missing. |
+| API Green | `ddc93f0` | 81 integration tests passed, including 21 new booking cases. |
+| API Refactor | `0eee3af` | 81 tests passed after sharing the event-row lock with admin seat additions. |
+| Browser Red | `19d9161` | Three browser tests reached the catalog and failed at its missing Book button. |
+| Browser Green | `d505330` | Eight Chrome tests passed, including five existing event and identity flows. |
+| Browser Refactor | `591e786` | Eight Chrome tests, TypeScript, and production build passed after sharing the modal. |
 
 ## Checks and coverage
 

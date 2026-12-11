@@ -64,7 +64,13 @@ psql "$EVENTRA_DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
 
 With Chrome already installed, use `EVENTRA_BROWSER=chrome npm run test:e2e` in `frontend/` instead of installing Chromium. Keep the Python environment active and export the signing secret. Stop the development servers first so Playwright can start its own. Browser tests create uniquely named accounts in the dedicated browser database.
 
-See the [identity test report](reports/identity-slice.md), [catalog and admin test report](reports/catalog-admin-slice.md), and [booking test report](reports/booking-slice.md) for observed results. Final application screenshots belong in [docs/screenshots](docs/screenshots/) and are pending the final verification pass.
+The [final verification report](reports/final-verification.md) records the checks from a clean checkout. The [identity](reports/identity-slice.md), [catalog and admin](reports/catalog-admin-slice.md), and [booking](reports/booking-slice.md) reports preserve the observed TDD runs.
+
+## Screenshots
+
+![Event catalog with search filters and ticket availability](docs/screenshots/02-event-catalog.png)
+
+[Mobile sign-in](docs/screenshots/01-sign-in-mobile.png) · [Mobile quantity booking](docs/screenshots/03-quantity-booking-mobile.png) · [My Bookings](docs/screenshots/04-my-bookings.png) · [Admin event management](docs/screenshots/05-admin-events.png)
 
 ## My AI Usage
 

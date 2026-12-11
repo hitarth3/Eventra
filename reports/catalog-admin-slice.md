@@ -4,12 +4,12 @@
 
 | Phase | Commit | Observed result |
 | --- | --- | --- |
-| API Red | `2c89b95` | All 45 new tests failed on the missing event routes. |
-| API Green | `df913b9` | 60 integration tests passed, including the 15 identity cases. |
-| API Refactor | `bb1a41e` | 60 integration tests passed after centralizing error responses. |
-| Browser Red | `3bdee7a` | Three tests reached the signed-in area with real API fixtures and failed at the missing catalog heading. |
-| Browser Green | `7f8fdb6` | Five Chrome tests passed, including both identity cases. |
-| Browser Refactor | `5afd38e` | Five Chrome tests passed after sharing API problem handling with identity. |
+| API Red | `ebcecba` | All 45 new tests failed on the missing event routes. |
+| API Green | `64d5bfc` | 60 integration tests passed, including the 15 identity cases. |
+| API Refactor | `3092f2d` | 60 integration tests passed after centralizing error responses. |
+| Browser Red | `959f9c6` | Three tests reached the signed-in area with real API fixtures and failed at the missing catalog heading. |
+| Browser Green | `0c02af3` | Five Chrome tests passed, including both identity cases. |
+| Browser Refactor | `7ee09a0` | Five Chrome tests passed after sharing API problem handling with identity. |
 
 ## Checks and coverage
 

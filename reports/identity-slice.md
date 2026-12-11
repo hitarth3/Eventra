@@ -4,12 +4,12 @@
 
 | Phase | Commit | Observed result |
 | --- | --- | --- |
-| Backend Red | `d1741f5` | 15 expected failures. Auth routes returned 404 and the admin command did not exist. |
-| Backend Green | `4ebee89` | 15 passed. |
-| Backend Refactor | `1b71e3a` | 15 passed. Password hashes stay inside credential verification. |
-| Browser Red | `6630bcb` | 2 expected failures at the missing sign-in heading. The mobile test's API setup successfully registered its fixture. |
-| Browser Green | `f2ac5e5` | 2 passed. TypeScript and the production build passed. |
-| Browser Refactor | `8dab26c` | 2 passed. TypeScript and the production build passed. |
+| Backend Red | `40c7744` | 15 expected failures. Auth routes returned 404 and the admin command did not exist. |
+| Backend Green | `c7ee9c0` | 15 passed. |
+| Backend Refactor | `9465f13` | 15 passed. Password hashes stay inside credential verification. |
+| Browser Red | `8090c11` | 2 expected failures at the missing sign-in heading. The mobile test's API setup successfully registered its fixture. |
+| Browser Green | `0b123df` | 2 passed. TypeScript and the production build passed. |
+| Browser Refactor | `c76e8b0` | 2 passed. TypeScript and the production build passed. |
 
 ## Commands and coverage
 
