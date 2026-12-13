@@ -129,3 +129,54 @@ test("retries a lost booking response without creating another reservation", asy
   await expect(page.getByRole("article", { name: event.name })).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Booking attempts" })).toHaveCount(0);
 });
+
+test("confirmed bookings have a printable ticket and calendar file", async ({ page, request }) => {
+  const attendee = await account(request);
+  const event = await fixture(request, 4);
+  const booking = await request.post(`/api/events/${event.id}/book`, {
+    headers: attendee.headers, data: { tickets: 2 },
+  });
+  expect(booking.status()).toBe(201);
+  const saved = await booking.json();
+
+  await page.setViewportSize({ width: 320, height: 760 });
+  await login(page, attendee.email);
+  await page.getByRole("button", { name: "My Bookings", exact: true }).click();
+  const card = page.getByRole("article", { name: event.name });
+  const viewTicket = card.getByRole("button", { name: "View ticket" });
+  await expect(viewTicket).toBeVisible();
+  await viewTicket.click();
+  const dialog = page.getByRole("dialog", { name: "Your ticket" });
+  await expect(dialog).toContainText(event.name);
+  await expect(dialog).toContainText("River Hall");
+  await expect(dialog).toContainText("2 tickets");
+  await expect(dialog).toContainText("₹251");
+  await expect(dialog).toContainText(saved.id);
+  expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+
+  const downloaded = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Add to calendar" }).click();
+  const download = await downloaded;
+  expect(download.suggestedFilename()).toBe("eventra-event.ics");
+  const { readFile } = await import("node:fs/promises");
+  const contents = await readFile(await download.path(), "utf8");
+  expect(contents).toContain("BEGIN:VCALENDAR");
+  expect(contents).toContain(`SUMMARY:${event.name}`);
+  expect(contents).toContain("LOCATION:River Hall");
+
+  await page.evaluate(() => {
+    window.print = () => { document.documentElement.dataset.printRequested = "true"; };
+  });
+  await dialog.getByRole("button", { name: "Print or save PDF" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-print-requested", "true");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("heading", { name: event.name })).toBeVisible();
+  await expect(page.getByRole("navigation")).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+  await dialog.getByRole("button", { name: "Close ticket" }).click();
+  await expect(viewTicket).toBeFocused();
+  await card.getByRole("button", { name: "Cancel booking" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel booking" }).click();
+  await expect(card).toContainText("Cancelled");
+  await expect(viewTicket).toHaveCount(0);
+});
