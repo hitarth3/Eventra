@@ -100,16 +100,20 @@ test("keeps the quantity visible and disables booking when another buyer sells o
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
   await expect(listing).toContainText("Sold out");
   await expect(listing.getByRole("button", { name: "Book", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "My Bookings", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Booking attempts" })).toBeVisible();
+  await expect(page.getByText("Booking not completed", { exact: true })).toBeVisible();
+  await expect(page.getByRole("article", { name: event.name })).toHaveCount(0);
 });
 
-test("recovers a committed booking after a lost response without submitting again", async ({ page, request }) => {
+test("retries a lost booking response without creating another reservation", async ({ page, request }) => {
   const attendee = await account(request);
   const event = await fixture(request, 3);
   await page.route(`**/api/events/${event.id}/book`, async (route) => {
     const response = await route.fetch();
     expect(response.status()).toBe(201);
     await route.abort();
-  });
+  }, { times: 1 });
   await login(page, attendee.email);
   await page.getByRole("article", { name: event.name }).getByRole("button", { name: "Book", exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -119,4 +123,9 @@ test("recovers a committed booking after a lost response without submitting agai
   await dialog.getByRole("button", { name: "View My Bookings" }).click();
   await expect(page.getByRole("article", { name: event.name })).toHaveCount(1);
   await expect(page.getByRole("article", { name: event.name })).toContainText("Confirmed");
+  await expect(page.getByText("Confirmation uncertain", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Retry booking safely" }).click();
+  await expect(page.getByText("Booking status resolved.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("article", { name: event.name })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Booking attempts" })).toHaveCount(0);
 });
