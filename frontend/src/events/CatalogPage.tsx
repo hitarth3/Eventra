@@ -174,10 +174,11 @@ export function CatalogPage({
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {shown.map((event) => {
                 const uncertain = attempts.some((attempt) => attempt.eventId === event.id && attempt.state === "uncertain");
+                const unavailable = !uncertain && (event.seatsAvailable === 0 || Date.parse(event.startsAt) <= now);
                 return (
                   <EventCard key={event.id} event={event} controls={
-                    <button className="primary-action w-full" type="button"
-                      disabled={!uncertain && (event.seatsAvailable === 0 || Date.parse(event.startsAt) <= now)}
+                    <button className={unavailable ? "unavailable-action" : "primary-action w-full"} type="button"
+                      disabled={unavailable}
                       onClick={(click) => {
                         if (uncertain) {
                           onOpenBookings();
@@ -186,7 +187,7 @@ export function CatalogPage({
                         trigger.current = click.currentTarget;
                         setConfirmation(null);
                         setSelected(event);
-                      }}>{uncertain ? "Check booking status" : "Book"}</button>
+                      }}>{uncertain ? "Check booking status" : unavailable ? "Unavailable" : "Book"}</button>
                   } />
                 );
               })}

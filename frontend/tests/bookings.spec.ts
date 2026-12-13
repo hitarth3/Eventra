@@ -99,7 +99,7 @@ test("keeps the quantity visible and disables booking when another buyer sells o
   await expect(dialog.getByRole("button", { name: "Confirm booking" })).toBeDisabled();
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
   await expect(listing).toContainText("Sold out");
-  await expect(listing.getByRole("button", { name: "Book", exact: true })).toBeDisabled();
+  await expect(listing.getByRole("button", { name: "Unavailable", exact: true })).toBeDisabled();
   await page.getByRole("button", { name: "My Bookings", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Booking attempts" })).toBeVisible();
   await expect(page.getByText("Booking not completed", { exact: true })).toBeVisible();

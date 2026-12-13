@@ -129,7 +129,7 @@
   }
 
   .catalog-search {
-    @apply grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto];
+    @apply grid grid-cols-2 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto];
   }
 
   .catalog-advanced {
@@ -200,5 +200,20 @@
       background: rgb(255 253 248 / 7%);
       z-index: -1;
     }
+  }
+}
+
+@layer components {
+  .catalog-search > label {
+    @apply col-span-2 sm:col-span-1;
+  }
+
+  .field-input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  .unavailable-action {
+    @apply min-h-11 w-full cursor-not-allowed rounded-md bg-stub px-4 text-sm font-bold text-muted;
   }
 }

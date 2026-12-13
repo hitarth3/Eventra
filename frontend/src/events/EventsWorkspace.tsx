@@ -34,9 +34,9 @@ export function EventsWorkspace({ session, onSignOut, onAuthLost }: WorkspacePro
             {isAdmin && <button type="button" className="workspace-nav" aria-current={view === "manage" ? "page" : undefined}
               onClick={() => setView("manage")}>Manage events</button>}
           </nav>
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3">
-            <span className="max-w-52 text-sm text-muted [overflow-wrap:anywhere]">{session.user.email}</span>
-            <button type="button" className="workspace-nav" onClick={onSignOut}>Sign out</button>
+          <div className="flex min-w-0 max-w-full items-center gap-x-3">
+            <span className="max-w-52 min-w-0 truncate text-sm text-muted" title={session.user.email}>{session.user.email}</span>
+            <button type="button" className="workspace-nav shrink-0" onClick={onSignOut}>Sign out</button>
           </div>
         </div>
       </header>
