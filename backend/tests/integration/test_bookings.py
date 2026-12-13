@@ -396,3 +396,38 @@ def test_booking_waiting_on_event_lock_rechecks_wall_clock(
     assert result.status_code == 409
     assert result.json()["code"] == "EVENT_STARTED"
     assert inventory(database_url, event_id) == (7, 7, 0, 0)
+
+
+def test_retried_booking_returns_original_reservation_without_debiting_seats_twice(
+    client,
+    seed_event,
+    owner,
+    database_url,
+):
+    event_id = seed_event(seats=5)
+    key = str(uuid4())
+    headers = {**owner[1], "Idempotency-Key": key}
+    first, retry = race(
+        lambda: book(client, event_id, headers, tickets=2),
+        lambda: book(client, event_id, headers, tickets=2),
+    )
+    assert first.status_code == retry.status_code == 201
+    assert first.json()["id"] == retry.json()["id"]
+    assert inventory(database_url, event_id) == (5, 3, 1, 2)
+
+    changed = book(client, event_id, headers, tickets=1)
+    assert changed.status_code == 409
+    assert changed.json()["code"] == "BOOKING_KEY_CONFLICT"
+
+
+def test_booking_retry_resolves_after_event_is_archived(
+    client, seed_event, owner, account
+):
+    event_id = seed_event()
+    headers = {**owner[1], "Idempotency-Key": str(uuid4())}
+    original = booked(client, event_id, headers)
+    _, admin = account("admin", role="admin")
+    assert client.delete(f"/api/events/{event_id}", headers=admin).status_code == 204
+    retry = book(client, event_id, headers)
+    assert retry.status_code == 201
+    assert retry.json()["id"] == original["id"]
