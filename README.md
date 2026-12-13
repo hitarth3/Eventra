@@ -68,6 +68,10 @@ With Chrome already installed, use `EVENTRA_BROWSER=chrome npm run test:e2e` in 
 
 The [final verification report](reports/final-verification.md) records the checks from a clean checkout. The [identity](reports/identity-slice.md), [catalog and admin](reports/catalog-admin-slice.md), and [booking](reports/booking-slice.md) reports preserve the observed TDD runs.
 
+## View your ticket
+
+Open **View ticket** after booking or from **My Bookings**. The ticket shows the event, venue, start time, quantity, total and booking reference. You can print or save the ticket as a PDF, or download a calendar file.
+
 ## Screenshots
 
 ![Event catalog with search filters and ticket availability](docs/screenshots/02-event-catalog.png)

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
+import { BookingTicketDialog } from "../bookings/BookingTicketDialog";
 import { BookTicketsDialog } from "../bookings/BookTicketsDialog";
 import type { BookingRecord } from "../bookings/api";
 import type { BookingRecovery } from "../bookings/BookingAttempts";
@@ -22,6 +23,7 @@ export function CatalogPage({
   const [availableOnly, setAvailableOnly] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const [selected, setSelected] = useState<EventRecord | null>(null);
+  const [viewTicket, setViewTicket] = useState(false);
   const [confirmation, setConfirmation] = useState<BookingRecord | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const results = useRef<HTMLElement>(null);
@@ -142,7 +144,10 @@ export function CatalogPage({
               <p className="font-display text-xl font-semibold">Booking confirmed.</p>
               <p className="text-sm">{confirmation.event.name} · {displayPrice(confirmation.totalPriceMinor)}</p>
             </div>
-            <button className="secondary-action" type="button" onClick={onOpenBookings}>View My Bookings</button>
+            <div className="flex flex-wrap gap-2">
+              <button className="primary-action text-sm" type="button" onClick={() => setViewTicket(true)}>View ticket</button>
+              <button className="secondary-action" type="button" onClick={onOpenBookings}>View My Bookings</button>
+            </div>
           </div>
         )}
         {result.status === "loading" && <p role="status" className="text-muted">Loading events…</p>}
@@ -195,6 +200,8 @@ export function CatalogPage({
           </>
         )}
       </section>
+      {viewTicket && confirmation &&
+        <BookingTicketDialog booking={confirmation} onClose={() => setViewTicket(false)} />}
       {selected && <BookTicketsDialog event={selected} token={token}
         started={Date.parse(selected.startsAt) <= now}
         onBooked={(booking) => {

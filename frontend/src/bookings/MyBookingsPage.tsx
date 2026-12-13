@@ -9,6 +9,7 @@ import { useEventClock } from "../shared/useEventClock";
 import { useProtectedList } from "../shared/useProtectedList";
 import { cancelBooking } from "./api";
 import { BookingAttempts } from "./BookingAttempts";
+import { BookingTicketDialog } from "./BookingTicketDialog";
 import type { BookingRecovery } from "./BookingAttempts";
 import type { BookingRecord } from "./api";
 
@@ -19,6 +20,7 @@ export function MyBookingsPage({
     token, "/api/bookings/me", onAuthLost, "Could not load your bookings.",
   );
   const [filter, setFilter] = useState<"all" | "confirmed" | "cancelled">("all");
+  const [ticket, setTicket] = useState<BookingRecord | null>(null);
   const [selected, setSelected] = useState<BookingRecord | null>(null);
   const [pending, setPending] = useState(false);
   const [blocked, setBlocked] = useState(false);
@@ -129,19 +131,27 @@ export function MyBookingsPage({
                   <dd className="font-display text-xl font-semibold">{displayPrice(record.totalPriceMinor)}</dd>
                 </div>
               </dl>
-              {canCancel && (
-                <div>
-                  <button className="secondary-action text-rust-dark" type="button" onClick={(event) => {
+              {!cancelled && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button className="primary-action text-sm" type="button" onClick={(event) => {
+                    trigger.current = event.currentTarget;
+                    setTicket(record);
+                  }}>View ticket</button>
+                  {canCancel && <button className="secondary-action text-rust-dark" type="button" onClick={(event) => {
                     trigger.current = event.currentTarget;
                     setNotice("");
                     setSelected(record);
-                  }}>Cancel booking</button>
+                  }}>Cancel booking</button>}
                 </div>
               )}
             </article>
           );
         })}
       </div>
+      {ticket && <BookingTicketDialog booking={ticket} onClose={() => {
+        setTicket(null);
+        requestAnimationFrame(() => trigger.current?.focus());
+      }} />}
       {selected && (
         <Modal title="Cancel booking" busy={pending} onDismiss={() => close()}>
           <p className="mt-4 text-muted">

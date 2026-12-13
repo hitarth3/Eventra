@@ -217,3 +217,33 @@
     @apply min-h-11 w-full cursor-not-allowed rounded-md bg-stub px-4 text-sm font-bold text-muted;
   }
 }
+
+@media print {
+  body:has(.booking-ticket) #root,
+  dialog:has(.booking-ticket) > h2,
+  .ticket-actions {
+    display: none !important;
+  }
+
+  dialog.event-dialog:has(.booking-ticket) {
+    position: static;
+    inset: auto;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  dialog.event-dialog:has(.booking-ticket)::backdrop {
+    display: none;
+  }
+
+  .booking-ticket {
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

@@ -85,7 +85,8 @@ export function BookTicketsDialog({
   return (
     <Modal title="Book tickets" busy={pending} onDismiss={onClose}>
       <p className="mt-3 font-bold [overflow-wrap:anywhere]">{event.name}</p>
-      <p className="mt-1 text-sm text-muted">{displayStart(event.startsAt)}</p>
+      <p className="mt-1 text-sm text-muted [overflow-wrap:anywhere]">{event.venue} · {displayStart(event.startsAt)}</p>
+      <p className="mt-1 text-sm text-muted">{event.ticketPriceMinor ? `${displayPrice(event.ticketPriceMinor)} per ticket` : "Free admission"}</p>
       {(error || started) && (
         <p className="form-message form-error mt-4" role="alert">{error || "This event has started."}</p>
       )}
