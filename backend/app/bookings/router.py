@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Header, Request, Response
 
 from app.identity.router import require_user
 from app.identity.schemas import UserSummary
@@ -11,6 +11,7 @@ from .schemas import BookingInput, BookingView
 from .service import (
     BookingAlreadyCancelled,
     BookingError,
+    BookingKeyConflict,
     BookingNotFound,
     BookingService,
     EventStarted,
@@ -29,6 +30,11 @@ User = Annotated[UserSummary, Depends(require_user)]
 
 BOOKING_PROBLEMS = {
     BookingNotFound: (404, "BOOKING_NOT_FOUND", "This booking is unavailable."),
+    BookingKeyConflict: (
+        409,
+        "BOOKING_KEY_CONFLICT",
+        "This request was already used for a different ticket quantity.",
+    ),
     EventStarted: (409, "EVENT_STARTED", "The event has already started."),
     BookingAlreadyCancelled: (
         409,
@@ -56,9 +62,13 @@ async def handle_booking_error(request: Request, error: BookingError) -> Respons
 
 @router.post("/events/{event_id}/book", status_code=201)
 def book(
-    event_id: UUID, body: BookingInput, user: User, bookings: Bookings
+    event_id: UUID,
+    body: BookingInput,
+    user: User,
+    bookings: Bookings,
+    request_key: Annotated[UUID | None, Header(alias="Idempotency-Key")] = None,
 ) -> BookingView:
-    return bookings.book(event_id, user.id, body.tickets)
+    return bookings.book(event_id, user.id, body.tickets, request_key)
 
 
 @router.get("/bookings/me")

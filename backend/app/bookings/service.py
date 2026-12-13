@@ -31,6 +31,10 @@ class EventStarted(BookingError):
     pass
 
 
+class BookingKeyConflict(BookingError):
+    pass
+
+
 class BookingAlreadyCancelled(BookingError):
     pass
 
@@ -68,10 +72,30 @@ class BookingService:
     def __init__(self, database_url: str) -> None:
         self.database_url = database_url
 
-    def book(self, event_id: UUID, user_id: UUID, tickets: int) -> BookingView:
+    def book(
+        self,
+        event_id: UUID,
+        user_id: UUID,
+        tickets: int,
+        request_key: UUID | None = None,
+    ) -> BookingView:
         with psycopg.connect(self.database_url) as connection:
             event = lock_inventory(connection, event_id)
-            if event is None or event.archived_at is not None:
+            if event is None:
+                raise EventNotFound
+            if request_key is not None:
+                existing = connection.execute(
+                    """
+                    SELECT id, tickets FROM bookings
+                    WHERE user_id = %s AND event_id = %s AND request_key = %s
+                    """,
+                    (user_id, event_id, request_key),
+                ).fetchone()
+                if existing is not None:
+                    if existing[1] != tickets:
+                        raise BookingKeyConflict
+                    return _booking_view(connection, existing[0], user_id)
+            if event.archived_at is not None:
                 raise EventNotFound
             booked_at = _checked_time(connection, event.starts_at)
             if tickets > event.seats_available:
@@ -79,10 +103,17 @@ class BookingService:
             adjust_availability(connection, event_id, -tickets)
             booking_id = connection.execute(
                 """
-                INSERT INTO bookings (event_id, user_id, tickets, unit_price_minor, booked_at)
-                VALUES (%s, %s, %s, %s, %s) RETURNING id
+                INSERT INTO bookings (event_id, user_id, tickets, unit_price_minor, booked_at, request_key)
+                VALUES (%s, %s, %s, %s, %s, %s) RETURNING id
                 """,
-                (event_id, user_id, tickets, event.ticket_price_minor, booked_at),
+                (
+                    event_id,
+                    user_id,
+                    tickets,
+                    event.ticket_price_minor,
+                    booked_at,
+                    request_key,
+                ),
             ).fetchone()[0]
             return _booking_view(connection, booking_id, user_id)
 
