@@ -105,3 +105,100 @@
     background: rgb(36 35 31 / 50%);
   }
 }
+
+@layer base {
+  ::selection {
+    background: #e4c18c;
+    color: #24231f;
+  }
+
+  input {
+    accent-color: var(--color-rust);
+    caret-color: var(--color-rust);
+  }
+}
+
+@layer components {
+  .workspace-title {
+    @apply mb-6 border-b border-rule pb-5 text-4xl leading-tight font-semibold sm:mb-8 sm:text-6xl;
+    letter-spacing: -.025em;
+  }
+
+  .catalog-panel {
+    @apply rounded-lg border border-rule bg-surface p-4 sm:p-6;
+  }
+
+  .catalog-search {
+    @apply grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto];
+  }
+
+  .catalog-advanced {
+    @apply mt-3 border-t border-rule;
+  }
+
+  .catalog-chips {
+    @apply flex flex-wrap gap-2 border-t border-dashed border-rule pt-4;
+  }
+
+  .filter-chip {
+    @apply min-h-11 rounded-md border border-rule bg-surface px-3 py-2 text-sm font-bold;
+  }
+
+  .filter-chip:hover {
+    @apply bg-stub;
+  }
+
+  .filter-chip[aria-pressed="true"] {
+    @apply border-rust-dark bg-rust-dark text-white;
+  }
+
+  .catalog-results-bar {
+    @apply mb-3 flex flex-wrap items-center justify-between gap-x-4;
+  }
+
+  .event-card-heading {
+    @apply flex items-start gap-4;
+  }
+
+  .event-date {
+    @apply grid min-w-14 justify-items-center rounded-md bg-stub px-2.5 py-2 text-rust-dark;
+  }
+
+  .event-date span {
+    @apply text-xs leading-tight font-bold uppercase;
+  }
+
+  .event-date strong {
+    @apply font-display text-3xl leading-none font-semibold tabular-nums;
+  }
+
+  .confirmation-panel {
+    @apply mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rule bg-available p-4;
+  }
+
+  .attempt-panel {
+    @apply mb-6 rounded-lg border border-rule bg-stub p-4 sm:p-5;
+  }
+
+  .empty-state {
+    @apply rounded-lg border border-dashed border-rule bg-surface px-5 py-8 text-center;
+  }
+}
+
+@layer components {
+  .workspace-title[data-page="catalog"] {
+    @apply relative isolate overflow-hidden rounded-lg border-0 bg-rust-dark px-5 pt-7 pb-8 text-surface sm:px-9 sm:pt-10 sm:pb-11;
+  }
+
+  @media (min-width: 640px) {
+    .workspace-title[data-page="catalog"]::after {
+      content: "";
+      position: absolute;
+      inset: 0 3rem 0 auto;
+      width: 2.5rem;
+      border-inline: 1px dashed rgb(255 253 248 / 46%);
+      background: rgb(255 253 248 / 7%);
+      z-index: -1;
+    }
+  }
+}

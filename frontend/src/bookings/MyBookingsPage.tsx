@@ -8,12 +8,17 @@ import { Modal } from "../shared/Modal";
 import { useEventClock } from "../shared/useEventClock";
 import { useProtectedList } from "../shared/useProtectedList";
 import { cancelBooking } from "./api";
+import { BookingAttempts } from "./BookingAttempts";
+import type { BookingRecovery } from "./BookingAttempts";
 import type { BookingRecord } from "./api";
 
-export function MyBookingsPage({ token, onAuthLost }: EventPageProps) {
+export function MyBookingsPage({
+  token, onAuthLost, onExplore, ...recovery
+}: EventPageProps & BookingRecovery & { onExplore: () => void }) {
   const { result, reload } = useProtectedList<BookingRecord>(
     token, "/api/bookings/me", onAuthLost, "Could not load your bookings.",
   );
+  const [filter, setFilter] = useState<"all" | "confirmed" | "cancelled">("all");
   const [selected, setSelected] = useState<BookingRecord | null>(null);
   const [pending, setPending] = useState(false);
   const [blocked, setBlocked] = useState(false);
@@ -24,6 +29,7 @@ export function MyBookingsPage({ token, onAuthLost }: EventPageProps) {
   const inFlight = useRef(false);
   const records = result.status === "ready" ? result.items : [];
   const now = useEventClock(records.map((record) => record.event.startsAt));
+  const shown = filter === "all" ? records : records.filter((record) => record.status === filter);
 
   function close(restoreTrigger = true) {
     setSelected(null);
@@ -68,15 +74,35 @@ export function MyBookingsPage({ token, onAuthLost }: EventPageProps) {
 
   return (
     <>
-      <button className="secondary-action mb-5" ref={refresh} type="button" onClick={reload}>
-        Refresh bookings
-      </button>
+      <BookingAttempts {...recovery} token={token} onAuthLost={onAuthLost} onResolved={() => {
+        setFilter("all");
+        setNotice("Booking status resolved.");
+        reload();
+      }} />
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Booking status">
+          {(["all", "confirmed", "cancelled"] as const).map((status) => (
+            <button key={status} className="filter-chip capitalize" type="button" aria-pressed={filter === status}
+              onClick={() => setFilter(status)}>{status}</button>
+          ))}
+        </div>
+        <button className="secondary-action" ref={refresh} type="button" onClick={reload}>Refresh bookings</button>
+      </div>
       {notice && <p className="form-message mb-4" role="status">{notice}</p>}
       {result.status === "loading" && <p className="text-muted" role="status">Loading bookings…</p>}
       {result.status === "error" && <p className="form-message form-error" role="alert">{result.message}</p>}
-      {result.status === "ready" && records.length === 0 && <p className="text-muted">No bookings yet.</p>}
+      {result.status === "ready" && shown.length === 0 && (
+        <div className="empty-state">
+          <p className="font-display text-2xl font-semibold">
+            {records.length === 0 ? "No bookings yet." : `No ${filter} bookings.`}
+          </p>
+          {records.length === 0 && <button className="primary-action mt-4" type="button" onClick={onExplore}>
+            Browse events
+          </button>}
+        </div>
+      )}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {records.map((record) => {
+        {shown.map((record) => {
           const cancelled = record.status === "cancelled";
           const canCancel = !cancelled && Date.parse(record.event.startsAt) > now;
           const headingId = `booking-${record.id}`;

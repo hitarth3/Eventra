@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import { BookTicketsDialog } from "../bookings/BookTicketsDialog";
 import type { BookingRecord } from "../bookings/api";
+import type { BookingRecovery } from "../bookings/BookingAttempts";
 import { useEventClock } from "../shared/useEventClock";
 import { useProtectedList } from "../shared/useProtectedList";
 import type { EventRecord } from "./api";
@@ -11,10 +12,14 @@ import { displayPrice, istDateBoundary, priceInPaise } from "./format";
 
 export type EventPageProps = { token: string; onAuthLost: () => void };
 
-export function CatalogPage({ token, onAuthLost, onOpenBookings }: EventPageProps & { onOpenBookings: () => void }) {
+export function CatalogPage({
+  token, onAuthLost, onOpenBookings, attempts, rememberAttempt, forgetAttempt,
+}: EventPageProps & BookingRecovery & { onOpenBookings: () => void }) {
   const [query, setQuery] = useState("");
   const [formError, setFormError] = useState("");
-  const [expanded, setExpanded] = useState(() => window.matchMedia("(min-width: 768px)").matches);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [activeCategory, setActiveCategory] = useState("");
+  const [availableOnly, setAvailableOnly] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const [selected, setSelected] = useState<EventRecord | null>(null);
   const [confirmation, setConfirmation] = useState<BookingRecord | null>(null);
@@ -25,6 +30,22 @@ export function CatalogPage({ token, onAuthLost, onOpenBookings }: EventPageProp
   );
   const items = result.status === "ready" ? result.items : [];
   const now = useEventClock([...items.map((event) => event.startsAt), ...(selected ? [selected.startsAt] : [])]);
+  const shown = availableOnly ? items.filter((event) =>
+    event.seatsAvailable > 0 && Date.parse(event.startsAt) > now,
+  ) : items;
+
+  useEffect(() => {
+    if (!query && result.status === "ready") {
+      setCategories([...new Set(result.items.map((event) => event.category))].sort());
+    }
+  }, [query, result]);
+
+  function pickCategory(category: string) {
+    const field = form.current?.elements.namedItem("category");
+    if (!(field instanceof HTMLInputElement)) return;
+    field.value = category;
+    form.current?.requestSubmit();
+  }
 
   function dismiss(restoreTrigger = true) {
     setSelected(null);
@@ -63,6 +84,7 @@ export function CatalogPage({ token, onAuthLost, onOpenBookings }: EventPageProp
       const applied = params.toString();
       if (applied === query) reload();
       setQuery(applied);
+      setActiveCategory(read("category"));
       setFormError("");
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Check the filters and try again.");
@@ -72,40 +94,55 @@ export function CatalogPage({ token, onAuthLost, onOpenBookings }: EventPageProp
   function clear() {
     form.current?.reset();
     setFormError("");
+    setActiveCategory("");
+    setAvailableOnly(false);
     if (!query) reload();
     setQuery("");
   }
 
   return (
     <>
-      <details open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}
-        className="rounded-lg border border-rule bg-surface">
-        <summary className="min-h-11 cursor-pointer px-5 py-3 font-bold">Search and filters</summary>
-        <form ref={form} className="space-y-4 border-t border-rule p-5" onSubmit={search}>
-          {formError && <p className="form-message form-error" role="alert">{formError}</p>}
-          <div className="grid gap-4 sm:grid-cols-3">
-            <label className="field-label">Event name<input className="field-input" name="name" maxLength={160} /></label>
-            <label className="field-label">Venue<input className="field-input" name="venue" maxLength={160} /></label>
-            <label className="field-label">Category<input className="field-input" name="category" maxLength={80} /></label>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="field-label">From date<input className="field-input" name="from" type="date" /></label>
-            <label className="field-label">Through date<input className="field-input" name="through" type="date" /></label>
-            <label className="field-label">Minimum price (₹)<input className="field-input" name="min" type="number" min={0} max={1_000_000} step="0.01" /></label>
-            <label className="field-label">Maximum price (₹)<input className="field-input" name="max" type="number" min={0} max={1_000_000} step="0.01" /></label>
-          </div>
-          <div className="flex flex-wrap gap-3">
+      <div className="catalog-panel">
+        <form ref={form} onSubmit={search}>
+          {formError && <p className="form-message form-error mb-4" role="alert">{formError}</p>}
+          <div className="catalog-search">
+            <label className="field-label min-w-0">Event name
+              <input className="field-input" name="name" type="search" maxLength={160} placeholder="Search by event name" />
+            </label>
             <button className="primary-action" type="submit">Search events</button>
             <button className="secondary-action" type="button" onClick={clear}>Clear filters</button>
           </div>
+          <details className="catalog-advanced">
+            <summary className="cursor-pointer py-3 text-sm font-bold">Search and filters</summary>
+            <div className="grid gap-4 pb-4 sm:grid-cols-2 xl:grid-cols-3">
+              <label className="field-label">Venue<input className="field-input" name="venue" maxLength={160} /></label>
+              <label className="field-label">Category<input className="field-input" name="category" maxLength={80} /></label>
+              <label className="field-label">From date<input className="field-input" name="from" type="date" /></label>
+              <label className="field-label">Through date<input className="field-input" name="through" type="date" /></label>
+              <label className="field-label">Minimum price (₹)<input className="field-input" name="min" type="number" min={0} max={1_000_000} step="0.01" /></label>
+              <label className="field-label">Maximum price (₹)<input className="field-input" name="max" type="number" min={0} max={1_000_000} step="0.01" /></label>
+            </div>
+          </details>
+          {categories.length > 0 && (
+            <div className="catalog-chips" role="group" aria-label="Event categories">
+              {["", ...categories].map((category) => (
+                <button key={category} className="filter-chip" type="button"
+                  aria-pressed={activeCategory.toLowerCase() === category.toLowerCase()}
+                  onClick={() => pickCategory(category)}>{category || "All categories"}</button>
+              ))}
+            </div>
+          )}
         </form>
-      </details>
+      </div>
 
       <section ref={results} tabIndex={-1} aria-label="Catalog results" className="mt-8">
         {confirmation && (
-          <div className="form-message mb-4" role="status">
-            <p className="font-bold">Booking confirmed.</p>
-            <p>Booking total {displayPrice(confirmation.totalPriceMinor)}.</p>
+          <div className="confirmation-panel">
+            <div role="status">
+              <p className="font-display text-xl font-semibold">Booking confirmed.</p>
+              <p className="text-sm">{confirmation.event.name} · {displayPrice(confirmation.totalPriceMinor)}</p>
+            </div>
+            <button className="secondary-action" type="button" onClick={onOpenBookings}>View My Bookings</button>
           </div>
         )}
         {result.status === "loading" && <p role="status" className="text-muted">Loading events…</p>}
@@ -117,23 +154,42 @@ export function CatalogPage({ token, onAuthLost, onOpenBookings }: EventPageProp
         )}
         {result.status === "ready" && (
           <>
-            <p className="mb-4 text-sm text-muted" role="status">
-              {result.items.length === 0
-                ? query ? "No events match your filters." : "No upcoming events."
-                : `${result.items.length} ${result.items.length === 1 ? "event" : "events"}`}
-            </p>
+            <div className="catalog-results-bar">
+              <p className="text-sm font-bold text-muted" role="status">
+                {`${shown.length} ${shown.length === 1 ? "event" : "events"}`}
+              </p>
+              <label className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+                <input type="checkbox" checked={availableOnly} onChange={(event) => setAvailableOnly(event.target.checked)} />
+                Tickets available only
+              </label>
+            </div>
+            {shown.length === 0 && (
+              <div className="empty-state">
+                <p className="font-display text-2xl font-semibold">
+                  {query || availableOnly ? "No events match your filters." : "No upcoming events."}
+                </p>
+                {(query || availableOnly) && <button className="secondary-action mt-3" type="button" onClick={clear}>Reset search</button>}
+              </div>
+            )}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {result.items.map((event) => (
-                <EventCard key={event.id} event={event} controls={
-                  <button className="primary-action w-full sm:w-auto" type="button"
-                    disabled={event.seatsAvailable === 0 || Date.parse(event.startsAt) <= now}
-                    onClick={(click) => {
-                      trigger.current = click.currentTarget;
-                      setConfirmation(null);
-                      setSelected(event);
-                    }}>Book</button>
-                } />
-              ))}
+              {shown.map((event) => {
+                const uncertain = attempts.some((attempt) => attempt.eventId === event.id && attempt.state === "uncertain");
+                return (
+                  <EventCard key={event.id} event={event} controls={
+                    <button className="primary-action w-full" type="button"
+                      disabled={!uncertain && (event.seatsAvailable === 0 || Date.parse(event.startsAt) <= now)}
+                      onClick={(click) => {
+                        if (uncertain) {
+                          onOpenBookings();
+                          return;
+                        }
+                        trigger.current = click.currentTarget;
+                        setConfirmation(null);
+                        setSelected(event);
+                      }}>{uncertain ? "Check booking status" : "Book"}</button>
+                  } />
+                );
+              })}
             </div>
           </>
         )}
@@ -146,7 +202,7 @@ export function CatalogPage({ token, onAuthLost, onOpenBookings }: EventPageProp
           reload();
         }}
         onClose={() => dismiss()} onAuthLost={onAuthLost} onInventoryChange={reload}
-        onOpenBookings={onOpenBookings}
+        onOpenBookings={onOpenBookings} rememberAttempt={rememberAttempt} forgetAttempt={forgetAttempt}
       />}
     </>
   );

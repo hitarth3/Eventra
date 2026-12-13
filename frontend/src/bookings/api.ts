@@ -13,10 +13,11 @@ export type BookingRecord = {
   event: { name: string; venue: string; startsAt: string; archived: boolean };
 };
 
-export function bookTickets(token: string, eventId: string, tickets: number) {
+export function bookTickets(token: string, eventId: string, tickets: number, key: string) {
   return requestJson<BookingRecord>(`/api/events/${eventId}/book`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "Idempotency-Key": key },
+    signal: AbortSignal.timeout(15_000),
     body: JSON.stringify({ tickets }),
   });
 }

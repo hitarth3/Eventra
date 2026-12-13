@@ -27,7 +27,7 @@ export EVENTRA_DATABASE_URL='dbname=eventra_dev'
 export EVENTRA_JWT_SECRET="$(openssl rand -hex 32)"
 psql "$EVENTRA_DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
   -f backend/migrations/001_users.sql -f backend/migrations/002_events.sql \
-  -f backend/migrations/003_bookings.sql
+  -f backend/migrations/003_bookings.sql -f backend/migrations/004_booking_request_key.sql
 (cd backend && python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000)
 ```
 
@@ -41,11 +41,11 @@ npm run dev
 
 Open http://127.0.0.1:5173. Register an account and sign in to explore upcoming events. Select **Book** on an event with availability and choose a ticket quantity. **My Bookings** shows the original booking total and lets you cancel your confirmed bookings before the event starts. Registration requires a password of 12–128 characters. Access lasts 30 minutes and a page reload requires sign-in. To grant admin to an existing account, run `(cd backend && python -m app.admin user@example.com)` from the activated backend environment with the development database configured. Sign in again to open **Manage events**, where you can create an event, edit its details, add seats, or delete it from the catalog. Event and filter forms use IST and INR.
 
-For an existing database, apply each missing migration in order in a transaction before restarting the API. A database already on the catalog slice needs only `003_bookings.sql`.
+For an existing database, apply each missing migration in order in a transaction before restarting the API. A database already on the original booking slice needs only `004_booking_request_key.sql`.
 
 ## Run the checks
 
-Use separate databases for integration tests and browser tests. Apply all three migrations in order once to each fresh development or browser database. Backend integration tests apply migrations themselves into temporary schemas.
+Use separate databases for integration tests and browser tests. Apply all four migrations in order once to each fresh development or browser database. Backend integration tests apply migrations themselves into temporary schemas.
 
 ```sh
 createdb eventra_test
@@ -57,7 +57,7 @@ createdb eventra_browser_test
 export EVENTRA_DATABASE_URL='dbname=eventra_browser_test'
 psql "$EVENTRA_DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
   -f backend/migrations/001_users.sql -f backend/migrations/002_events.sql \
-  -f backend/migrations/003_bookings.sql
+  -f backend/migrations/003_bookings.sql -f backend/migrations/004_booking_request_key.sql
 (cd frontend && npm run build)
 (cd frontend && npx playwright install chromium && npm run test:e2e)
 ```

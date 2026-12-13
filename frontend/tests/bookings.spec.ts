@@ -59,7 +59,7 @@ test("books a quantity, shows the recorded total, and restores tickets on cancel
   await expect(page.getByText("Booking confirmed.", { exact: true })).toBeVisible();
   await expect(listing).toContainText("1 ticket available");
 
-  await page.getByRole("button", { name: "My Bookings" }).click();
+  await page.getByRole("button", { name: "My Bookings", exact: true }).click();
   await expect(page.getByRole("heading", { name: "My Bookings" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   const booking = page.getByRole("article", { name: event.name });
